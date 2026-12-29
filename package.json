@@ -1,0 +1,19 @@
+{
+  "name": "hedgerow",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A walled-garden strategy game for 2 or 3 players, playable online with a share link.",
+  "type": "module",
+  "scripts": {
+    "start": "node server/node.js",
+    "test": "node --test test/*.test.js",
+    "cf:dev": "npx --yes wrangler@4 dev",
+    "cf:deploy": "npx --yes wrangler@4 deploy"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

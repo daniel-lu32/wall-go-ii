@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hedgerow</title>
+<meta name="claude:search" content="Hedgerow is a walled-garden strategy board game for 2 or 3 players on a 7 by 7 grid. Each turn you move a hare or hedgehog piece, then plant a hedge beside it; the game ends when every walled-off area belongs to one player, and the biggest garden wins. Play online with friends from a shared room link, or on one device against the computer. A territory and wall-building game in the family of Go and Quoridor, drawn as a formal garden with hedges and flowers.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Move a piece, plant a hedge, wall off the biggest garden. An online strategy game for 2 or 3 players.">
+<meta name="theme-color" content="#2c5e3a">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Figtree:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="#" id="home-link" aria-label="Hedgerow home">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="2" width="28" height="28" rx="7" class="logo-lawn"/><path d="M9 9v14h14" class="logo-hedge"/><circle cx="21" cy="11" r="3.6" class="logo-dot"/></svg>
+    <span>Hedgerow</span>
+  </a>
+  <div class="bar-end">
+    <button id="room-chip" class="chip" hidden title="Copy invite link"><span class="long">Room </span><b id="room-code"></b></button>
+    <button id="sound-btn" class="icon-btn" aria-pressed="true" aria-label="Sound">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" class="ic-fill"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" class="ic-wave"/><path d="M16 9l6 6M22 9l-6 6" class="ic-mute"/></svg>
+    </button>
+    <button id="rules-btn" class="ghost"><span class="long">How to play</span><span class="short">Rules</span></button>
+  </div>
+</header>
+
+<main>
+  <section id="home" class="home">
+    <div class="hero">
+      <div class="hero-copy">
+        <h1>Hedgerow</h1>
+        <p class="lede">Move a piece, then plant a hedge beside it. Wall off the biggest garden for yourself before your friends do.</p>
+      </div>
+      <div class="hero-board"><svg id="hero-board" class="board" aria-label="A game in progress: hedges divide the garden and one player's walled area is in bloom"></svg></div>
+      <div class="hero-cards">
+        <form class="card" id="create-form">
+          <h2>Play with friends</h2>
+          <label class="field"><span>Your name</span><input id="name-input" maxlength="20" autocomplete="nickname" placeholder="Your name"></label>
+          <div class="field"><span id="mode-label">Players</span>
+            <div class="seg" role="radiogroup" aria-labelledby="mode-label" id="new-mode">
+              <button type="button" role="radio" aria-checked="false" data-v="2">2 players</button>
+              <button type="button" role="radio" aria-checked="true" data-v="3">3 players</button>
+            </div>
+          </div>
+          <label class="field"><span>Turn timer</span>
+            <select id="new-timer">
+              <option value="0">No timer</option>
+              <option value="30">30 seconds</option>
+              <option value="60">60 seconds</option>
+              <option value="90" selected>90 seconds</option>
+              <option value="120">2 minutes</option>
+              <option value="180">3 minutes</option>
+            </select>
+          </label>
+          <button class="primary" id="create-btn">Create a room</button>
+          <p class="hint">You get a link to send to your friends.</p>
+        </form>
+        <form class="card" id="join-form">
+          <h2>Got a code?</h2>
+          <div class="join-row">
+            <input id="join-code" maxlength="8" placeholder="Room code" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="Room code">
+            <button class="secondary">Join</button>
+          </div>
+        </form>
+        <div class="card">
+          <h2>Play on this device</h2>
+          <p class="hint">Pass the screen around, or let the computer take seats.</p>
+          <div class="row2">
+            <button class="secondary" id="local-2">2 players</button>
+            <button class="secondary" id="local-3">3 players</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <section class="how" aria-labelledby="how-title">
+      <h2 id="how-title">How to play</h2>
+      <div class="rules" id="rules-home"></div>
+    </section>
+    <footer class="foot">Hedgerow · a garden of walls for 2 or 3 players</footer>
+  </section>
+
+  <section id="game" class="game" hidden>
+    <div class="table">
+      <div class="board-col">
+        <div class="board-wrap">
+          <svg id="board" class="board" tabindex="0" role="application" aria-roledescription="game board" aria-label="Game board"></svg>
+          <div id="board-note" class="board-note" hidden></div>
+        </div>
+      </div>
+      <aside class="side">
+        <div class="status" id="status">
+          <div class="status-text">
+            <h2 id="status-title">Connecting…</h2>
+            <p id="status-sub"></p>
+          </div>
+          <div class="clock" id="clock" hidden>
+            <svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="19" class="clock-track"/><circle cx="22" cy="22" r="19" class="clock-arc" id="clock-arc"/></svg>
+            <span id="clock-text"></span>
+          </div>
+        </div>
+
+        <div class="hand" id="hand" hidden>
+          <button type="button" class="hand-btn" data-kind="S"><svg viewBox="-50 -50 100 100" aria-hidden="true"></svg><span><b>Hare</b><small>1–2 plots in a straight line</small></span></button>
+          <button type="button" class="hand-btn" data-kind="R"><svg viewBox="-50 -50 100 100" aria-hidden="true"></svg><span><b>Hedgehog</b><small>1 plot, may turn for 1 more</small></span></button>
+        </div>
+
+        <div class="actions" id="actions" hidden>
+          <button class="secondary" id="undo-btn">Undo move</button>
+        </div>
+
+        <div class="lobby" id="lobby" hidden>
+          <div class="invite" id="invite">
+            <span class="label">Invite friends with this link</span>
+            <div class="invite-row"><input id="invite-link" readonly aria-label="Invite link"><button class="primary small" id="copy-btn">Copy</button></div>
+          </div>
+          <div class="field"><span id="lmode-label">Players</span>
+            <div class="seg" role="radiogroup" aria-labelledby="lmode-label" id="lobby-mode">
+              <button type="button" role="radio" aria-checked="false" data-v="2">2 players</button>
+              <button type="button" role="radio" aria-checked="false" data-v="3">3 players</button>
+            </div>
+          </div>
+          <label class="field" id="timer-field"><span>Turn timer</span>
+            <select id="lobby-timer">
+              <option value="0">No timer</option>
+              <option value="30">30 seconds</option>
+              <option value="60">60 seconds</option>
+              <option value="90">90 seconds</option>
+              <option value="120">2 minutes</option>
+              <option value="180">3 minutes</option>
+            </select>
+          </label>
+          <ol class="seats" id="seats"></ol>
+          <p class="hint" id="watchers"></p>
+          <button class="primary" id="start-btn">Start game</button>
+          <p class="hint">Who goes first is drawn at random.</p>
+        </div>
+
+        <div class="result" id="result" hidden>
+          <h2 id="result-title"></h2>
+          <p id="result-sub"></p>
+          <ol class="bars" id="result-bars"></ol>
+          <div class="row2">
+            <button class="primary" id="rematch-btn">Play again</button>
+            <button class="secondary" id="lobby-btn">Change seats</button>
+          </div>
+        </div>
+
+        <ol class="players" id="players" aria-label="Players"></ol>
+
+        <details class="log" id="log-box">
+          <summary>Moves</summary>
+          <ol id="log"></ol>
+        </details>
+
+        <div class="side-foot">
+          <button class="ghost" id="end-btn">End game</button>
+          <button class="ghost" id="leave-btn">Leave</button>
+        </div>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<dialog id="rules-dlg" class="dlg" aria-labelledby="rules-title">
+  <div class="dlg-head"><h2 id="rules-title">How to play</h2><button class="icon-btn" id="rules-close" aria-label="Close">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" class="ic-wave"/></svg></button></div>
+  <div class="rules" id="rules-dlg-body"></div>
+</dialog>
+
+<dialog id="name-dlg" class="dlg small" aria-labelledby="name-title">
+  <form method="dialog" id="name-form">
+    <h2 id="name-title">Join the game</h2>
+    <p class="hint">Your friends will see this name.</p>
+    <input id="dlg-name" maxlength="20" autocomplete="nickname" placeholder="Your name" aria-label="Your name" required>
+    <div class="row2"><button class="primary">Join</button><button class="secondary" type="button" id="name-cancel">Cancel</button></div>
+  </form>
+</dialog>
+
+<dialog id="confirm-dlg" class="dlg small" aria-labelledby="confirm-title">
+  <form method="dialog">
+    <h2 id="confirm-title"></h2>
+    <p class="hint" id="confirm-text"></p>
+    <div class="row2"><button class="primary" value="yes">Yes</button><button class="secondary" value="no">Cancel</button></div>
+  </form>
+</dialog>
+
+<template id="rules-tpl">
+  <div class="rule">
+    <svg class="mini" data-mini="place" viewBox="0 0 300 300" aria-hidden="true"></svg>
+    <h3>Set up</h3>
+    <p><b>3 players:</b> everyone gets a hare and a hedgehog. Take turns placing them on any empty plot, one at a time, in the order 1, 2, 3, 3, 2, 1.</p>
+    <p><b>2 players:</b> everyone gets two of each. The hedgehogs start on B2 + F6 and F2 + B6; place your hares 1, 2, 2, 1. Who goes first is drawn at random.</p>
+  </div>
+  <div class="rule">
+    <svg class="mini" data-mini="S" viewBox="0 0 300 300" aria-hidden="true"></svg>
+    <h3>The hare</h3>
+    <p>Moves 1 or 2 plots in a straight line. It can’t jump: hedges and other pieces stop it, and it can’t land on a piece.</p>
+  </div>
+  <div class="rule">
+    <svg class="mini" data-mini="R" viewBox="0 0 300 300" aria-hidden="true"></svg>
+    <h3>The hedgehog</h3>
+    <p>Moves 1 plot, then may turn left or right for 1 more, so it reaches the eight plots around it. A corner is out of reach only when both ways round are blocked.</p>
+  </div>
+  <div class="rule">
+    <svg class="mini" data-mini="plant" viewBox="0 0 300 300" aria-hidden="true"></svg>
+    <h3>Move, then plant</h3>
+    <p>On your turn you must move one of your pieces, then plant a hedge on an open side of the plot it stopped on. The garden’s edge counts as a hedge.</p>
+    <p><b>Shears, 3 players only:</b> once per game a move may cut through one hedge on its way, to reach a plot you otherwise couldn’t.</p>
+  </div>
+  <div class="rule">
+    <svg class="mini" data-mini="end" viewBox="0 0 300 300" aria-hidden="true"></svg>
+    <h3>Wall off a garden</h3>
+    <p>The game ends the moment no area is shared. Every area your pieces stand in scores one point per plot; a tie goes to the larger single area.</p>
+    <p>Pieces with nowhere to go can’t be picked, and if none of yours can move you’re skipped. If nobody can move, a shared area scores nothing and each piece locked in it scores its own plot. When the timer runs out, a random move and hedge are played for you.</p>
+  </div>
+</template>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<div id="live" class="sr-only" aria-live="polite"></div>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

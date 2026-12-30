@@ -86,5 +86,105 @@
         ]
       }
     }
+  },
+  {
+    "id": "triad",
+    "minPlayers": 2,
+    "maxPlayers": 6,
+    "options": {
+      "rounds": {
+        "default": 10,
+        "choices": [
+          3,
+          5,
+          7,
+          10
+        ]
+      },
+      "turn": {
+        "default": 15,
+        "choices": [
+          10,
+          15,
+          20,
+          30,
+          45
+        ]
+      }
+    }
+  },
+  {
+    "id": "memory-belt",
+    "minPlayers": 2,
+    "maxPlayers": 2,
+    "options": {
+      "start": {
+        "default": 10,
+        "choices": [
+          6,
+          8,
+          10,
+          12
+        ]
+      },
+      "turn": {
+        "default": 15,
+        "choices": [
+          10,
+          15,
+          20,
+          30,
+          45
+        ]
+      },
+      "peek": {
+        "default": 0,
+        "choices": [
+          0,
+          3,
+          5,
+          8
+        ]
+      }
+    }
+  },
+  {
+    "id": "blind-holdem",
+    "minPlayers": 2,
+    "maxPlayers": 2,
+    "options": {
+      "chips": {
+        "default": 20,
+        "choices": [
+          10,
+          20,
+          30,
+          50
+        ]
+      },
+      "turn": {
+        "default": 30,
+        "choices": [
+          0,
+          10,
+          15,
+          20,
+          30,
+          45,
+          60,
+          90,
+          120
+        ]
+      },
+      "hands": {
+        "default": 0,
+        "choices": [
+          0,
+          15,
+          25,
+          40
+        ]
+      }
+    }
   }
 ]

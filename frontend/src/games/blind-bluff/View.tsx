@@ -6,7 +6,7 @@ import { play } from "@/lib/sound";
 import { Felt, FeltButton, PlayingCard, SideList, Status, Stepper, useSoundOn } from "../kit";
 import type { ViewProps } from "../types";
 
-type Hand = { hand: number; cards: number[]; bets: number[]; winner: number | null; folded: number | null; pot: number; fine?: number };
+type Hand = { hand: number; cards: number[]; bets: number[]; winner: number | null; folded: number | null; pot: number; fine?: number; shared?: number[]; names?: string[] };
 type Legal = { check: boolean; call: boolean; fold: boolean; raise_min: number; raise_max: number; owe: number };
 
 type V = {
@@ -22,6 +22,7 @@ type V = {
   history: Hand[];
   deckLeft: number;
   seen: number[];
+  shared?: number[] | null; // Blind Hold'em: two cards everyone sees
 };
 
 function ChipStack({ n, label }: { n: number; label: string }) {
@@ -52,6 +53,7 @@ export default function BlindBluffView({ view, seat, room, act }: ViewProps<V>) 
   const turnSecs = Number(room.opts.turn ?? 0);
   const last = view.history[view.history.length - 1];
   const canRaise = !!lg && lg.raise_min <= lg.raise_max;
+  const copies = view.shared !== undefined ? 4 : 2;
 
   useEffect(() => {
     if (lg) setRaiseTo(lg.raise_min);
@@ -116,6 +118,15 @@ export default function BlindBluffView({ view, seat, room, act }: ViewProps<V>) 
           })}
         </div>
 
+        {view.shared && (
+          <div className="mt-4 flex items-center justify-center gap-3">
+            <span className="text-[10px] uppercase tracking-[0.25em] text-gold-200/70">shared</span>
+            {view.shared.map((c, i) => (
+              <PlayingCard key={`${view.hand}-s${i}`} value={c} size="md" tone="blue" className="animate-flip" />
+            ))}
+          </div>
+        )}
+
         <div className="my-4 flex flex-col items-center gap-2">
           <div className="rounded-full border border-gold-400/50 bg-oxblood-950/60 px-5 py-1.5 font-display text-gold-100">
             Pot <span className="text-xl font-bold tabular-nums">{view.pot}</span>
@@ -123,7 +134,8 @@ export default function BlindBluffView({ view, seat, room, act }: ViewProps<V>) 
           </div>
           {last && !view.finished && (
             <p key={last.hand} className="text-center font-serif text-lg italic text-gold-100/90 animate-rise">
-              Hand {last.hand}: {view.seats[0].name} {last.cards[0]} · {view.seats[1].name} {last.cards[1]} —{" "}
+              Hand {last.hand}: {view.seats[0].name} {last.names?.[0] ?? last.cards[0]} · {view.seats[1].name} {last.names?.[1] ?? last.cards[1]}
+              {last.shared ? ` (shared ${last.shared.join(", ")})` : ""} —{" "}
               {last.winner === null ? "tie, pot carries" : `${last.winner === seat ? "you" : view.seats[last.winner].name} won ${last.pot}`}
               {last.folded !== null && " (fold)"}
               {last.fine ? `, +${last.fine} fine` : ""}
@@ -157,14 +169,14 @@ export default function BlindBluffView({ view, seat, room, act }: ViewProps<V>) 
       </Felt>
 
       <SideList title="Cards out" className="lg:w-72">
-        <p className="text-xs text-ink-500">Shown since the last shuffle. Two of each, 1 to 10.</p>
+        <p className="text-xs text-ink-500">Shown since the last shuffle. {copies === 4 ? "Four" : "Two"} of each, 1 to 10.</p>
         <div className="mt-2 grid grid-cols-10 gap-1">
           {Array.from({ length: 10 }, (_, i) => i + 1).map((v) => {
             const n = view.seen.filter((c) => c === v).length;
             return (
               <div key={v} className="flex flex-col items-center gap-0.5">
                 <span className="text-xs font-bold text-ink-800">{v}</span>
-                {[0, 1].map((k) => (
+                {Array.from({ length: copies }, (_, k) => k).map((k) => (
                   <span key={k} className={`h-3 w-4 rounded-sm ${k < n ? "bg-ink-300" : "bg-garnet-600/80"}`} title={k < n ? "out" : "still in the deck"} />
                 ))}
               </div>

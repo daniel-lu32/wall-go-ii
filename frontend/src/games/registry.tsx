@@ -6,6 +6,9 @@ import { Spinner } from "@/components/ui";
 import type { ViewProps } from "./types";
 import BlindBluffArt from "./blind-bluff/Art";
 import MonochromeArt from "./monochrome/Art";
+import BlindHoldemArt from "./blind-holdem/Art";
+import MemoryBeltArt from "./memory-belt/Art";
+import TriadArt from "./triad/Art";
 import InTheRedArt from "./in-the-red/Art";
 
 function Loading() {
@@ -20,12 +23,18 @@ function Loading() {
 type AnyView = ComponentType<ViewProps<any>>;
 
 export const ARTS: Record<string, ComponentType> = {
+  "blind-holdem": BlindHoldemArt,
+  "memory-belt": MemoryBeltArt,
+  "triad": TriadArt,
   "in-the-red": InTheRedArt,
   monochrome: MonochromeArt,
   "blind-bluff": BlindBluffArt,
 };
 
 export const VIEWS: Record<string, AnyView> = {
+  "blind-holdem": dynamic(() => import("./blind-holdem/View"), { ssr: false, loading: Loading }),
+  "memory-belt": dynamic(() => import("./memory-belt/View"), { ssr: false, loading: Loading }),
+  "triad": dynamic(() => import("./triad/View"), { ssr: false, loading: Loading }),
   "in-the-red": dynamic(() => import("./in-the-red/View"), { ssr: false, loading: Loading }),
   monochrome: dynamic(() => import("./monochrome/View"), { ssr: false, loading: Loading }),
   "blind-bluff": dynamic(() => import("./blind-bluff/View"), { ssr: false, loading: Loading }),

@@ -34,10 +34,43 @@ class BlindBluff(Game):
         self.history: list[dict] = []
         self._new_hand(now)
 
+    # ---- variant hooks (Blind Hold'em overrides these) ------------------------------
+    COPIES = 2  # copies of each value 1-10 in the deck
+
+    def _deal(self) -> None:
+        self.cards = [self._draw(), self._draw()]
+
+    def _cmp(self, mine: int, theirs: int) -> int:
+        """+1 if a private card `mine` beats `theirs` this hand, 0 tie, -1 loss."""
+        return (mine > theirs) - (mine < theirs)
+
+    def _winner(self) -> int | None:
+        c = self._cmp(self.cards[0], self.cards[1])
+        return 0 if c > 0 else 1 if c < 0 else None
+
+    def _fine_for(self, card: int) -> tuple[int, str]:
+        """(extra chips owed for folding while holding `card`, why)."""
+        return (FOLD_TEN_PENALTY, "a 10") if card == 10 else (0, "")
+
+    def _fold_fine(self, seat: int) -> tuple[int, str]:
+        return self._fine_for(self.cards[seat])
+
+    def _visible_to(self, seat: int) -> list[int]:
+        return [self.cards[1 - seat]]
+
+    def _view_extra(self, seat: int | None) -> dict:
+        return {}
+
+    def _describe(self, seat: int) -> str:
+        return str(self.cards[seat])
+
+    def _revealed_cards(self) -> list[int]:
+        return list(self.cards)
+
     # ---- hand lifecycle -----------------------------------------------------------
     def _draw(self) -> int:
         if not self.deck:
-            self.deck = [v for v in range(1, 11) for _ in range(2)]
+            self.deck = [v for v in range(1, 11) for _ in range(self.COPIES)]
             self.rng.shuffle(self.deck)
             self.seen = []
             self.event("shuffle", "A fresh deck is shuffled.")
@@ -59,15 +92,14 @@ class BlindBluff(Game):
                     return
                 # A player is all in on a carried pot: deal it out with no betting.
                 self.hand_no += 1
-                self.cards = [self._draw(), self._draw()]
+                self._deal()
                 self.bets = [0, 0]
-                a, b = self.cards
                 self.event("runout", "All in on the carried pot: the cards decide it.")
-                self._resolve(0 if a > b else 1 if b > a else None)
+                self._resolve(self._winner())
                 continue
             break
         self.hand_no += 1
-        self.cards = [self._draw(), self._draw()]
+        self._deal()
         self.bets = [1, 1]
         self.chips = [c - 1 for c in self.chips]
         self.to_act = self.first
@@ -88,27 +120,28 @@ class BlindBluff(Game):
 
     def _resolve(self, winner: int | None, folded: int | None = None) -> None:
         pot = self.pot()
-        record = {"hand": self.hand_no, "cards": list(self.cards), "bets": list(self.bets), "winner": winner, "folded": folded, "pot": pot}
+        record = {"hand": self.hand_no, "cards": list(self.cards), "bets": list(self.bets), "winner": winner, "folded": folded, "pot": pot, **self._record_extra()}
         if winner is None:
             self.carry = pot
-            self.event("tie", f"Both hold {self.cards[0]}. The pot of {pot} carries over.", cards=list(self.cards))
+            self.event("tie", f"A tie ({self._describe(0)} each). The pot of {pot} carries over.", cards=list(self.cards))
         else:
             self.chips[winner] += pot
             self.carry = 0
             loser = 1 - winner
             if folded is not None:
                 text = f"{self.name(folded)} folds. {self.name(winner)} takes {pot}."
-                if self.cards[folded] == 10:
-                    fine = min(FOLD_TEN_PENALTY, self.chips[folded])
+                owed, why = self._fold_fine(folded)
+                if owed:
+                    fine = min(owed, self.chips[folded])
                     self.chips[folded] -= fine
                     self.chips[winner] += fine
                     record["fine"] = fine
-                    text += f" Folding a 10 costs {self.name(folded)} {fine} more."
+                    text += f" Folding {why} costs {self.name(folded)} {fine} more."
             else:
-                text = f"{self.cards[winner]} beats {self.cards[loser]}: {self.name(winner)} takes {pot}."
+                text = f"{self._describe(winner)} beats {self._describe(loser)}: {self.name(winner)} takes {pot}."
             self.event("hand", text, cards=list(self.cards), winner=winner)
         self.history.append(record)
-        self.seen.extend(self.cards)
+        self.seen.extend(self._revealed_cards())
         self.bets = [0, 0]
 
     # ---- actions ------------------------------------------------------------------
@@ -174,8 +207,10 @@ class BlindBluff(Game):
         self.set_timer(now, self.opts["turn"])
 
     def _showdown(self, now: float) -> None:
-        a, b = self.cards
-        self._settle(0 if a > b else 1 if b > a else None, now)
+        self._settle(self._winner(), now)
+
+    def _record_extra(self) -> dict:
+        return {}
 
     def timeout(self, now: float) -> None:
         if self.finished:
@@ -205,6 +240,7 @@ class BlindBluff(Game):
             "history": self.history[-12:],
             "deckLeft": len(self.deck),
             "seen": sorted(self.seen),
+            **self._view_extra(seat),
         }
 
     def results(self) -> list[dict]:
@@ -218,15 +254,16 @@ class BlindBluff(Game):
     def bot_action(self, seat: int) -> dict | None:
         if self.finished or seat != self.to_act:
             return None
-        opp_card = self.cards[1 - seat]
-        # Cards I might hold: a full deck minus what I can see.
-        pool = [v for v in range(1, 11) for _ in range(2)]
-        for c in [*self.seen, opp_card]:
+        # Cards I might hold: a full deck minus everything I can see.
+        pool = [v for v in range(1, 11) for _ in range(self.COPIES)]
+        for c in [*self.seen, *self._visible_to(seat)]:
             if c in pool:
                 pool.remove(c)
-        win = sum(1 for c in pool if c > opp_card) / len(pool)
-        tie = sum(1 for c in pool if c == opp_card) / len(pool)
-        ten = pool.count(10) / len(pool)
+        opp = self.cards[1 - seat]
+        outcomes = [self._cmp(c, opp) for c in pool]
+        win = outcomes.count(1) / len(pool)
+        tie = outcomes.count(0) / len(pool)
+        fine = sum(self._fine_for(c)[0] for c in pool) / len(pool)
         strength = win + tie * 0.5 + self.rng.uniform(-0.12, 0.12)
         lg = self.legal(seat)
         can_raise = lg["raise_min"] <= lg["raise_max"]
@@ -240,7 +277,7 @@ class BlindBluff(Game):
             return {"type": "check"}
         # Facing a bet: compare the price with how often we win.
         price = lg["owe"] / max(1, self.pot() + lg["owe"])
-        fold_cost = ten * FOLD_TEN_PENALTY / max(1, self.pot())
+        fold_cost = fine / max(1, self.pot())
         if strength + fold_cost * 0.3 >= price + 0.15 or lg["owe"] <= 1:
             return {"type": "call"}
         return {"type": "fold"}

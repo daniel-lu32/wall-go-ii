@@ -4,13 +4,19 @@ from __future__ import annotations
 
 from .base import Game
 from .blind_bluff import BlindBluff
+from .blind_holdem import BlindHoldem
 from .in_the_red import InTheRed
+from .memory_belt import MemoryBelt
 from .monochrome import Monochrome
+from .triad import Triad
 
 ALL: list[type[Game]] = [
     Monochrome,
     BlindBluff,
     InTheRed,
+    Triad,
+    MemoryBelt,
+    BlindHoldem,
 ]
 
 GAMES: dict[str, type[Game]] = {g.id: g for g in ALL}

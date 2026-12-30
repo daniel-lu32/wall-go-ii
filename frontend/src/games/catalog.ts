@@ -6,14 +6,17 @@ import { type GameInfo, type GameMeta, type Kind } from "./common";
 import meta from "./meta.json";
 import blindBluff from "./blind-bluff/info";
 import monochrome from "./monochrome/info";
+import blindHoldem from "./blind-holdem/info";
+import memoryBelt from "./memory-belt/info";
+import triad from "./triad/info";
 import inTheRed from "./in-the-red/info";
 
 export type { GameInfo, GameMeta, Kind, OptionInfo, RuleSection } from "./common";
 
-export const CATALOG: GameInfo[] = [monochrome, blindBluff, inTheRed];
+export const CATALOG: GameInfo[] = [monochrome, blindBluff, inTheRed, triad, memoryBelt, blindHoldem];
 
 export const META: Record<string, GameMeta> = Object.fromEntries(
-  (meta as GameMeta[]).map((m) => [m.id, m]),
+  (meta as unknown as GameMeta[]).map((m) => [m.id, m]),
 );
 
 export const BY_ID: Record<string, GameInfo> = Object.fromEntries(CATALOG.map((g) => [g.id, g]));

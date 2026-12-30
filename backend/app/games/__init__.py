@@ -16,6 +16,7 @@ from .four_sticks import FourSticks
 from .granary_run import GranaryRun
 from .hot_hand import HotHand
 from .in_the_red import InTheRed
+from .lucky_dice import LuckyDice
 from .memory_belt import MemoryBelt
 from .mirror_siege import MirrorSiege
 from .monochrome import Monochrome
@@ -57,6 +58,7 @@ ALL: list[type[Game]] = [
     CornerTheMarket,
     FormulaDraw,
     ExpressLift,
+    LuckyDice,
 ]
 
 GAMES: dict[str, type[Game]] = {g.id: g for g in ALL}

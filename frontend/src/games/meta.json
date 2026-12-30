@@ -700,5 +700,21 @@
         ]
       }
     }
+  },
+  {
+    "id": "lucky-dice",
+    "minPlayers": 2,
+    "maxPlayers": 12,
+    "options": {
+      "build": {
+        "default": 150,
+        "choices": [
+          90,
+          120,
+          150,
+          240
+        ]
+      }
+    }
   }
 ]

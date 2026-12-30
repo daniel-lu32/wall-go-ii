@@ -750,5 +750,29 @@
         ]
       }
     }
+  },
+  {
+    "id": "color-brokers",
+    "minPlayers": 4,
+    "maxPlayers": 12,
+    "options": {
+      "rounds": {
+        "default": 2,
+        "choices": [
+          1,
+          2,
+          3
+        ]
+      },
+      "turn": {
+        "default": 45,
+        "choices": [
+          30,
+          45,
+          60,
+          90
+        ]
+      }
+    }
   }
 ]

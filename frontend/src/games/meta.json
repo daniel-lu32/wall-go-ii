@@ -624,5 +624,21 @@
         ]
       }
     }
+  },
+  {
+    "id": "corner-the-market",
+    "minPlayers": 4,
+    "maxPlayers": 10,
+    "options": {
+      "minutes": {
+        "default": 10,
+        "choices": [
+          5,
+          8,
+          10,
+          15
+        ]
+      }
+    }
   }
 ]

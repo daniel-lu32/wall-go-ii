@@ -9,6 +9,7 @@ from .bean_jar import BeanJar
 from .blind_bluff import BlindBluff
 from .blind_holdem import BlindHoldem
 from .clean_hands import CleanHands
+from .corner_the_market import CornerTheMarket
 from .four_sticks import FourSticks
 from .granary_run import GranaryRun
 from .hot_hand import HotHand
@@ -51,6 +52,7 @@ ALL: list[type[Game]] = [
     CleanHands,
     BallotBox,
     SeatShuffle,
+    CornerTheMarket,
 ]
 
 GAMES: dict[str, type[Game]] = {g.id: g for g in ALL}

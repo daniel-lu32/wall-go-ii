@@ -28,6 +28,7 @@ from .pink_slip import PinkSlip
 from .prism import Prism
 from .rigged_derby import RiggedDerby
 from .odd_one_out import OddOneOut
+from .parliament import Parliament
 from .perfect_ten import PerfectTen
 from .seat_shuffle import SeatShuffle
 from .triad import Triad
@@ -63,6 +64,7 @@ ALL: list[type[Game]] = [
     LuckyDice,
     PinkSlip,
     ColorBrokers,
+    Parliament,
 ]
 
 GAMES: dict[str, type[Game]] = {g.id: g for g in ALL}

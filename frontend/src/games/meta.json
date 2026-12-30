@@ -774,5 +774,21 @@
         ]
       }
     }
+  },
+  {
+    "id": "parliament",
+    "minPlayers": 3,
+    "maxPlayers": 12,
+    "options": {
+      "minutes": {
+        "default": 8,
+        "choices": [
+          5,
+          8,
+          10,
+          12
+        ]
+      }
+    }
   }
 ]

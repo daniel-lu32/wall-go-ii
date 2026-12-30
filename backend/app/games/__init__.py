@@ -12,6 +12,7 @@ from .in_the_red import InTheRed
 from .memory_belt import MemoryBelt
 from .monochrome import Monochrome
 from .night_thief import NightThief
+from .outbreak import Outbreak
 from .prism import Prism
 from .odd_one_out import OddOneOut
 from .perfect_ten import PerfectTen
@@ -33,6 +34,7 @@ ALL: list[type[Game]] = [
     Prism,
     HotHand,
     PerfectTen,
+    Outbreak,
 ]
 
 GAMES: dict[str, type[Game]] = {g.id: g for g in ALL}

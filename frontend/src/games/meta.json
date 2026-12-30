@@ -407,5 +407,30 @@
         ]
       }
     }
+  },
+  {
+    "id": "outbreak",
+    "minPlayers": 5,
+    "maxPlayers": 12,
+    "options": {
+      "periods": {
+        "default": 3,
+        "choices": [
+          2,
+          3,
+          4
+        ]
+      },
+      "length": {
+        "default": 120,
+        "choices": [
+          60,
+          90,
+          120,
+          180,
+          240
+        ]
+      }
+    }
   }
 ]

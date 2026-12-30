@@ -12,6 +12,7 @@ from .clean_hands import CleanHands
 from .color_brokers import ColorBrokers
 from .corner_the_market import CornerTheMarket
 from .express_lift import ExpressLift
+from .five_lamps import FiveLamps
 from .formula_draw import FormulaDraw
 from .four_sticks import FourSticks
 from .ghost_walls import GhostWalls
@@ -71,6 +72,7 @@ ALL: list[type[Game]] = [
     PocketCourt,
     GhostWalls,
     StarChart,
+    FiveLamps,
 ]
 
 GAMES: dict[str, type[Game]] = {g.id: g for g in ALL}

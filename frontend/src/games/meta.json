@@ -790,5 +790,22 @@
         ]
       }
     }
+  },
+  {
+    "id": "pocket-court",
+    "minPlayers": 2,
+    "maxPlayers": 2,
+    "options": {
+      "turn": {
+        "default": 30,
+        "choices": [
+          15,
+          30,
+          45,
+          60,
+          90
+        ]
+      }
+    }
   }
 ]

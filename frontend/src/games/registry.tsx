@@ -6,6 +6,7 @@ import { Spinner } from "@/components/ui";
 import type { ViewProps } from "./types";
 import BlindBluffArt from "./blind-bluff/Art";
 import MonochromeArt from "./monochrome/Art";
+import CleanHandsArt from "./clean-hands/Art";
 import RiggedDerbyArt from "./rigged-derby/Art";
 import FourSticksArt from "./four-sticks/Art";
 import MirrorSiegeArt from "./mirror-siege/Art";
@@ -37,6 +38,7 @@ function Loading() {
 type AnyView = ComponentType<ViewProps<any>>;
 
 export const ARTS: Record<string, ComponentType> = {
+  "clean-hands": CleanHandsArt,
   "rigged-derby": RiggedDerbyArt,
   "four-sticks": FourSticksArt,
   "mirror-siege": MirrorSiegeArt,
@@ -60,6 +62,7 @@ export const ARTS: Record<string, ComponentType> = {
 };
 
 export const VIEWS: Record<string, AnyView> = {
+  "clean-hands": dynamic(() => import("./clean-hands/View"), { ssr: false, loading: Loading }),
   "rigged-derby": dynamic(() => import("./rigged-derby/View"), { ssr: false, loading: Loading }),
   "four-sticks": dynamic(() => import("./four-sticks/View"), { ssr: false, loading: Loading }),
   "mirror-siege": dynamic(() => import("./mirror-siege/View"), { ssr: false, loading: Loading }),

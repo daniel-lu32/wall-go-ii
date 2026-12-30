@@ -566,5 +566,22 @@
         ]
       }
     }
+  },
+  {
+    "id": "clean-hands",
+    "minPlayers": 3,
+    "maxPlayers": 12,
+    "options": {
+      "minutes": {
+        "default": 8,
+        "choices": [
+          4,
+          6,
+          8,
+          10,
+          15
+        ]
+      }
+    }
   }
 ]

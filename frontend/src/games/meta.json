@@ -321,5 +321,48 @@
         ]
       }
     }
+  },
+  {
+    "id": "night-thief",
+    "minPlayers": 5,
+    "maxPlayers": 12,
+    "options": {
+      "nights": {
+        "default": 10,
+        "choices": [
+          6,
+          8,
+          10
+        ]
+      },
+      "turn": {
+        "default": 45,
+        "choices": [
+          20,
+          30,
+          45,
+          60,
+          90
+        ]
+      }
+    }
+  },
+  {
+    "id": "prism",
+    "minPlayers": 2,
+    "maxPlayers": 10,
+    "options": {
+      "turn": {
+        "default": 30,
+        "choices": [
+          15,
+          20,
+          30,
+          45,
+          60,
+          90
+        ]
+      }
+    }
   }
 ]

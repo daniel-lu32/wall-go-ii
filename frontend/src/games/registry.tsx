@@ -6,6 +6,8 @@ import { Spinner } from "@/components/ui";
 import type { ViewProps } from "./types";
 import BlindBluffArt from "./blind-bluff/Art";
 import MonochromeArt from "./monochrome/Art";
+import PrismArt from "./prism/Art";
+import NightThiefArt from "./night-thief/Art";
 import BeanJarArt from "./bean-jar/Art";
 import GranaryRunArt from "./granary-run/Art";
 import OddOneOutArt from "./odd-one-out/Art";
@@ -27,6 +29,8 @@ function Loading() {
 type AnyView = ComponentType<ViewProps<any>>;
 
 export const ARTS: Record<string, ComponentType> = {
+  "prism": PrismArt,
+  "night-thief": NightThiefArt,
   "bean-jar": BeanJarArt,
   "granary-run": GranaryRunArt,
   "odd-one-out": OddOneOutArt,
@@ -40,6 +44,8 @@ export const ARTS: Record<string, ComponentType> = {
 };
 
 export const VIEWS: Record<string, AnyView> = {
+  "prism": dynamic(() => import("./prism/View"), { ssr: false, loading: Loading }),
+  "night-thief": dynamic(() => import("./night-thief/View"), { ssr: false, loading: Loading }),
   "bean-jar": dynamic(() => import("./bean-jar/View"), { ssr: false, loading: Loading }),
   "granary-run": dynamic(() => import("./granary-run/View"), { ssr: false, loading: Loading }),
   "odd-one-out": dynamic(() => import("./odd-one-out/View"), { ssr: false, loading: Loading }),

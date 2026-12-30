@@ -23,6 +23,7 @@ from .monochrome import Monochrome
 from .night_crossing import NightCrossing
 from .night_thief import NightThief
 from .outbreak import Outbreak
+from .pink_slip import PinkSlip
 from .prism import Prism
 from .rigged_derby import RiggedDerby
 from .odd_one_out import OddOneOut
@@ -59,6 +60,7 @@ ALL: list[type[Game]] = [
     FormulaDraw,
     ExpressLift,
     LuckyDice,
+    PinkSlip,
 ]
 
 GAMES: dict[str, type[Game]] = {g.id: g for g in ALL}

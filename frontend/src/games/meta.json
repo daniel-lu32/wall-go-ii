@@ -716,5 +716,39 @@
         ]
       }
     }
+  },
+  {
+    "id": "pink-slip",
+    "minPlayers": 6,
+    "maxPlayers": 13,
+    "options": {
+      "rounds": {
+        "default": 4,
+        "choices": [
+          3,
+          4,
+          5
+        ]
+      },
+      "talk": {
+        "default": 90,
+        "choices": [
+          45,
+          60,
+          90,
+          120,
+          180
+        ]
+      },
+      "review": {
+        "default": 30,
+        "choices": [
+          15,
+          20,
+          30,
+          45
+        ]
+      }
+    }
   }
 ]

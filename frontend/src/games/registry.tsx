@@ -6,6 +6,7 @@ import { Spinner } from "@/components/ui";
 import type { ViewProps } from "./types";
 import BlindBluffArt from "./blind-bluff/Art";
 import MonochromeArt from "./monochrome/Art";
+import PinkSlipArt from "./pink-slip/Art";
 import LuckyDiceArt from "./lucky-dice/Art";
 import ExpressLiftArt from "./express-lift/Art";
 import FormulaDrawArt from "./formula-draw/Art";
@@ -44,6 +45,7 @@ function Loading() {
 type AnyView = ComponentType<ViewProps<any>>;
 
 export const ARTS: Record<string, ComponentType> = {
+  "pink-slip": PinkSlipArt,
   "lucky-dice": LuckyDiceArt,
   "express-lift": ExpressLiftArt,
   "formula-draw": FormulaDrawArt,
@@ -74,6 +76,7 @@ export const ARTS: Record<string, ComponentType> = {
 };
 
 export const VIEWS: Record<string, AnyView> = {
+  "pink-slip": dynamic(() => import("./pink-slip/View"), { ssr: false, loading: Loading }),
   "lucky-dice": dynamic(() => import("./lucky-dice/View"), { ssr: false, loading: Loading }),
   "express-lift": dynamic(() => import("./express-lift/View"), { ssr: false, loading: Loading }),
   "formula-draw": dynamic(() => import("./formula-draw/View"), { ssr: false, loading: Loading }),

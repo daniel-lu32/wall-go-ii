@@ -6,6 +6,7 @@ import { Spinner } from "@/components/ui";
 import type { ViewProps } from "./types";
 import BlindBluffArt from "./blind-bluff/Art";
 import MonochromeArt from "./monochrome/Art";
+import FormulaDrawArt from "./formula-draw/Art";
 import CornerTheMarketArt from "./corner-the-market/Art";
 import SeatShuffleArt from "./seat-shuffle/Art";
 import BallotBoxArt from "./ballot-box/Art";
@@ -41,6 +42,7 @@ function Loading() {
 type AnyView = ComponentType<ViewProps<any>>;
 
 export const ARTS: Record<string, ComponentType> = {
+  "formula-draw": FormulaDrawArt,
   "corner-the-market": CornerTheMarketArt,
   "seat-shuffle": SeatShuffleArt,
   "ballot-box": BallotBoxArt,
@@ -68,6 +70,7 @@ export const ARTS: Record<string, ComponentType> = {
 };
 
 export const VIEWS: Record<string, AnyView> = {
+  "formula-draw": dynamic(() => import("./formula-draw/View"), { ssr: false, loading: Loading }),
   "corner-the-market": dynamic(() => import("./corner-the-market/View"), { ssr: false, loading: Loading }),
   "seat-shuffle": dynamic(() => import("./seat-shuffle/View"), { ssr: false, loading: Loading }),
   "ballot-box": dynamic(() => import("./ballot-box/View"), { ssr: false, loading: Loading }),

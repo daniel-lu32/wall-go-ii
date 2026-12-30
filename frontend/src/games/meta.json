@@ -541,5 +541,30 @@
         ]
       }
     }
+  },
+  {
+    "id": "rigged-derby",
+    "minPlayers": 3,
+    "maxPlayers": 10,
+    "options": {
+      "window": {
+        "default": 30,
+        "choices": [
+          15,
+          20,
+          30,
+          45,
+          60
+        ]
+      },
+      "chips": {
+        "default": 20,
+        "choices": [
+          15,
+          20,
+          30
+        ]
+      }
+    }
   }
 ]

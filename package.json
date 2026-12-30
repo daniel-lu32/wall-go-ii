@@ -1,19 +1,15 @@
 {
-  "name": "hedgerow",
-  "version": "1.0.0",
+  "name": "genius-games",
   "private": true,
-  "description": "A walled-garden strategy game for 2 or 3 players, playable online with a share link.",
-  "type": "module",
   "scripts": {
-    "start": "node server/node.js",
-    "test": "node --test test/*.test.js",
-    "cf:dev": "npx --yes wrangler@4 dev",
-    "cf:deploy": "npx --yes wrangler@4 deploy"
+    "dev:api": "cd backend && uv run uvicorn app.main:app --reload --port 8000",
+    "dev:web": "cd frontend && npm run dev",
+    "build:web": "cd frontend && npm run build",
+    "deploy:web": "npm run build:web && wrangler deploy",
+    "test": "cd backend && uv run pytest -q",
+    "meta": "cd backend && uv run python -m app.export_meta"
   },
-  "dependencies": {
-    "ws": "^8.18.0"
-  },
-  "engines": {
-    "node": ">=20"
+  "devDependencies": {
+    "wrangler": "^4.40.0"
   }
 }

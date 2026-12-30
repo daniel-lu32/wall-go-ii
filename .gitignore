@@ -2,3 +2,20 @@ node_modules/
 .wrangler/
 .dev.vars
 .DS_Store
+# python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+# next
+frontend/.next/
+frontend/out/
+frontend/next-env.d.ts
+*.tsbuildinfo
+.env
+!frontend/.env.production
+.env.local
+.env*.local
+test-results/
+playwright-report/

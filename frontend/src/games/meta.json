@@ -1,0 +1,23 @@
+[
+  {
+    "id": "monochrome",
+    "minPlayers": 2,
+    "maxPlayers": 2,
+    "options": {
+      "turn": {
+        "default": 30,
+        "choices": [
+          0,
+          10,
+          15,
+          20,
+          30,
+          45,
+          60,
+          90,
+          120
+        ]
+      }
+    }
+  }
+]

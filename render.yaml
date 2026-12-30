@@ -1,0 +1,33 @@
+# Render blueprint for the Genius Games API (Python / FastAPI).
+# Render dashboard -> New -> Blueprint -> pick this repo. It asks for the
+# values marked `sync: false`; leave DATABASE_URL / SUPABASE_* empty to run
+# without accounts or saved stats (everything else still works).
+services:
+  - type: web
+    name: genius-games-api
+    runtime: python
+    plan: free # "starter" ($7/mo) never sleeps; free sleeps after 15 idle minutes
+    region: oregon
+    buildCommand: pip install -r backend/requirements.txt
+    startCommand: cd backend && uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips="*" --ws-ping-interval 20 --ws-ping-timeout 30
+    healthCheckPath: /api/health
+    autoDeploy: true
+    buildFilter:
+      paths:
+        - backend/**
+        - render.yaml
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: PYTHON_VERSION
+        value: 3.13.5
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ALLOWED_ORIGINS
+        value: https://genius-games.daniellu345.workers.dev,http://localhost:3000
+      - key: DATABASE_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false

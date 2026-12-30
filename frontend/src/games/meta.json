@@ -490,5 +490,32 @@
         ]
       }
     }
+  },
+  {
+    "id": "mirror-siege",
+    "minPlayers": 2,
+    "maxPlayers": 2,
+    "options": {
+      "turn": {
+        "default": 60,
+        "choices": [
+          20,
+          30,
+          45,
+          60,
+          90,
+          120
+        ]
+      },
+      "limit": {
+        "default": 120,
+        "choices": [
+          60,
+          80,
+          120,
+          200
+        ]
+      }
+    }
   }
 ]

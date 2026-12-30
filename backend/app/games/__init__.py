@@ -11,6 +11,7 @@ from .granary_run import GranaryRun
 from .hot_hand import HotHand
 from .in_the_red import InTheRed
 from .memory_belt import MemoryBelt
+from .mirror_siege import MirrorSiege
 from .monochrome import Monochrome
 from .night_crossing import NightCrossing
 from .night_thief import NightThief
@@ -39,6 +40,7 @@ ALL: list[type[Game]] = [
     Outbreak,
     Apex,
     NightCrossing,
+    MirrorSiege,
 ]
 
 GAMES: dict[str, type[Game]] = {g.id: g for g in ALL}

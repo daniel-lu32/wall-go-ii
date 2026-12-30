@@ -33,6 +33,7 @@ from .odd_one_out import OddOneOut
 from .parliament import Parliament
 from .perfect_ten import PerfectTen
 from .seat_shuffle import SeatShuffle
+from .star_chart import StarChart
 from .triad import Triad
 from .under_the_cup import UnderTheCup
 
@@ -69,6 +70,7 @@ ALL: list[type[Game]] = [
     Parliament,
     PocketCourt,
     GhostWalls,
+    StarChart,
 ]
 
 GAMES: dict[str, type[Game]] = {g.id: g for g in ALL}

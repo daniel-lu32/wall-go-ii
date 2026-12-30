@@ -830,5 +830,30 @@
         ]
       }
     }
+  },
+  {
+    "id": "star-chart",
+    "minPlayers": 3,
+    "maxPlayers": 9,
+    "options": {
+      "rounds": {
+        "default": 12,
+        "choices": [
+          8,
+          10,
+          12,
+          15
+        ]
+      },
+      "choose": {
+        "default": 20,
+        "choices": [
+          10,
+          15,
+          20,
+          30
+        ]
+      }
+    }
   }
 ]

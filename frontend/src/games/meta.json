@@ -466,5 +466,29 @@
         ]
       }
     }
+  },
+  {
+    "id": "night-crossing",
+    "minPlayers": 4,
+    "maxPlayers": 12,
+    "options": {
+      "teams": {
+        "default": "draft",
+        "choices": [
+          "draft",
+          "random"
+        ]
+      },
+      "time": {
+        "default": 30,
+        "choices": [
+          15,
+          20,
+          30,
+          45,
+          60
+        ]
+      }
+    }
   }
 ]

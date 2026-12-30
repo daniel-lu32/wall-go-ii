@@ -583,5 +583,21 @@
         ]
       }
     }
+  },
+  {
+    "id": "ballot-box",
+    "minPlayers": 4,
+    "maxPlayers": 12,
+    "options": {
+      "minutes": {
+        "default": 5,
+        "choices": [
+          3,
+          5,
+          8,
+          10
+        ]
+      }
+    }
   }
 ]

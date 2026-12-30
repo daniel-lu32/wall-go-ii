@@ -6,6 +6,7 @@ import { type GameInfo, type GameMeta, type Kind } from "./common";
 import meta from "./meta.json";
 import blindBluff from "./blind-bluff/info";
 import monochrome from "./monochrome/info";
+import ballotBox from "./ballot-box/info";
 import cleanHands from "./clean-hands/info";
 import riggedDerby from "./rigged-derby/info";
 import fourSticks from "./four-sticks/info";
@@ -28,7 +29,7 @@ import inTheRed from "./in-the-red/info";
 
 export type { GameInfo, GameMeta, Kind, OptionInfo, RuleSection } from "./common";
 
-export const CATALOG: GameInfo[] = [monochrome, blindBluff, inTheRed, triad, memoryBelt, blindHoldem, underTheCup, oddOneOut, granaryRun, beanJar, nightThief, prism, hotHand, perfectTen, outbreak, apex, nightCrossing, mirrorSiege, fourSticks, riggedDerby, cleanHands];
+export const CATALOG: GameInfo[] = [monochrome, blindBluff, inTheRed, triad, memoryBelt, blindHoldem, underTheCup, oddOneOut, granaryRun, beanJar, nightThief, prism, hotHand, perfectTen, outbreak, apex, nightCrossing, mirrorSiege, fourSticks, riggedDerby, cleanHands, ballotBox];
 
 export const META: Record<string, GameMeta> = Object.fromEntries(
   (meta as unknown as GameMeta[]).map((m) => [m.id, m]),

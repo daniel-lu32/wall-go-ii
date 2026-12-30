@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from .base import Game
 from .apex import Apex
+from .ballot_box import BallotBox
 from .bean_jar import BeanJar
 from .blind_bluff import BlindBluff
 from .blind_holdem import BlindHoldem
@@ -47,6 +48,7 @@ ALL: list[type[Game]] = [
     FourSticks,
     RiggedDerby,
     CleanHands,
+    BallotBox,
 ]
 
 GAMES: dict[str, type[Game]] = {g.id: g for g in ALL}

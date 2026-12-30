@@ -8,7 +8,9 @@ from .blind_holdem import BlindHoldem
 from .in_the_red import InTheRed
 from .memory_belt import MemoryBelt
 from .monochrome import Monochrome
+from .odd_one_out import OddOneOut
 from .triad import Triad
+from .under_the_cup import UnderTheCup
 
 ALL: list[type[Game]] = [
     Monochrome,
@@ -17,6 +19,8 @@ ALL: list[type[Game]] = [
     Triad,
     MemoryBelt,
     BlindHoldem,
+    UnderTheCup,
+    OddOneOut,
 ]
 
 GAMES: dict[str, type[Game]] = {g.id: g for g in ALL}

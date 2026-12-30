@@ -82,6 +82,15 @@
   0% { opacity: 1; }
   100% { opacity: 0; }
 }
+@keyframes gw-siren {
+  0%, 40%, 80% { opacity: .55; }
+  20%, 60%, 100% { opacity: 0; }
+}
+@keyframes gw-wall {
+  0% { opacity: 1; }
+  70% { opacity: 1; }
+  100% { opacity: 0; }
+}
 @keyframes bob {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-5px); }

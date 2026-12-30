@@ -807,5 +807,28 @@
         ]
       }
     }
+  },
+  {
+    "id": "ghost-walls",
+    "minPlayers": 2,
+    "maxPlayers": 2,
+    "options": {
+      "turn": {
+        "default": 30,
+        "choices": [
+          20,
+          30,
+          45,
+          60
+        ]
+      },
+      "memory": {
+        "default": "vanish",
+        "choices": [
+          "vanish",
+          "stay"
+        ]
+      }
+    }
   }
 ]

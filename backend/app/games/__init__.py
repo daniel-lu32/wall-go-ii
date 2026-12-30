@@ -7,6 +7,7 @@ from .apex import Apex
 from .bean_jar import BeanJar
 from .blind_bluff import BlindBluff
 from .blind_holdem import BlindHoldem
+from .four_sticks import FourSticks
 from .granary_run import GranaryRun
 from .hot_hand import HotHand
 from .in_the_red import InTheRed
@@ -41,6 +42,7 @@ ALL: list[type[Game]] = [
     Apex,
     NightCrossing,
     MirrorSiege,
+    FourSticks,
 ]
 
 GAMES: dict[str, type[Game]] = {g.id: g for g in ALL}

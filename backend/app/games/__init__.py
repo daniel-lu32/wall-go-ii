@@ -10,6 +10,7 @@ from .blind_bluff import BlindBluff
 from .blind_holdem import BlindHoldem
 from .clean_hands import CleanHands
 from .corner_the_market import CornerTheMarket
+from .express_lift import ExpressLift
 from .formula_draw import FormulaDraw
 from .four_sticks import FourSticks
 from .granary_run import GranaryRun
@@ -55,6 +56,7 @@ ALL: list[type[Game]] = [
     SeatShuffle,
     CornerTheMarket,
     FormulaDraw,
+    ExpressLift,
 ]
 
 GAMES: dict[str, type[Game]] = {g.id: g for g in ALL}

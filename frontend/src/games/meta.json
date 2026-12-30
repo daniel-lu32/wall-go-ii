@@ -674,5 +674,31 @@
         ]
       }
     }
+  },
+  {
+    "id": "express-lift",
+    "minPlayers": 4,
+    "maxPlayers": 10,
+    "options": {
+      "turn": {
+        "default": 20,
+        "choices": [
+          10,
+          15,
+          20,
+          30,
+          45
+        ]
+      },
+      "rounds": {
+        "default": 25,
+        "choices": [
+          15,
+          20,
+          25,
+          30
+        ]
+      }
+    }
   }
 ]

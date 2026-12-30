@@ -599,5 +599,30 @@
         ]
       }
     }
+  },
+  {
+    "id": "seat-shuffle",
+    "minPlayers": 6,
+    "maxPlayers": 12,
+    "options": {
+      "round": {
+        "default": 90,
+        "choices": [
+          45,
+          60,
+          90,
+          120,
+          180
+        ]
+      },
+      "rounds": {
+        "default": 12,
+        "choices": [
+          8,
+          12,
+          16
+        ]
+      }
+    }
   }
 ]

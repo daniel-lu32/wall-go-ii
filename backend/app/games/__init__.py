@@ -23,6 +23,7 @@ from .prism import Prism
 from .rigged_derby import RiggedDerby
 from .odd_one_out import OddOneOut
 from .perfect_ten import PerfectTen
+from .seat_shuffle import SeatShuffle
 from .triad import Triad
 from .under_the_cup import UnderTheCup
 
@@ -49,6 +50,7 @@ ALL: list[type[Game]] = [
     RiggedDerby,
     CleanHands,
     BallotBox,
+    SeatShuffle,
 ]
 
 GAMES: dict[str, type[Game]] = {g.id: g for g in ALL}

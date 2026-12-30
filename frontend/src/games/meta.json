@@ -246,5 +246,80 @@
         ]
       }
     }
+  },
+  {
+    "id": "granary-run",
+    "minPlayers": 3,
+    "maxPlayers": 13,
+    "options": {
+      "rounds": {
+        "default": 5,
+        "choices": [
+          3,
+          5,
+          7
+        ]
+      },
+      "tickets": {
+        "default": 5,
+        "choices": [
+          3,
+          5,
+          7
+        ]
+      },
+      "extra": {
+        "default": true,
+        "choices": [
+          true,
+          false
+        ]
+      },
+      "turn": {
+        "default": 45,
+        "choices": [
+          20,
+          30,
+          45,
+          60,
+          90,
+          120
+        ]
+      }
+    }
+  },
+  {
+    "id": "bean-jar",
+    "minPlayers": 4,
+    "maxPlayers": 12,
+    "options": {
+      "beans": {
+        "default": 10,
+        "choices": [
+          8,
+          10,
+          12,
+          15
+        ]
+      },
+      "target": {
+        "default": 3,
+        "choices": [
+          2,
+          3,
+          4
+        ]
+      },
+      "turn": {
+        "default": 45,
+        "choices": [
+          20,
+          30,
+          45,
+          60,
+          90
+        ]
+      }
+    }
   }
 ]

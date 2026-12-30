@@ -97,16 +97,26 @@ def test_bot_game_runs_itself():
             ws.send_json({"t": "bot.add"})
             recv_until(ws, lambda m: m["t"] == "room" and len(m["room"]["members"]) == 2)
             ws.send_json({"t": "start"})
-            seat = recv_until(ws, lambda m: m["t"] == "room" and m["room"]["status"] == "playing")["you"]["seat"]
+            first = recv_until(ws, lambda m: m["t"] == "room" and m["room"]["status"] == "playing")
+            seat = first["you"]["seat"]
+            pending = [first]  # we may be first to move: act on this view too
             deadline = time.time() + 120
+            sent_at = None  # hand size we last moved from: never resend a stale move
+            v = None
             while time.time() < deadline:
-                msg = ws.receive_json()
-                if msg["t"] != "room":
+                msg = pending.pop() if pending else ws.receive_json()
+                if msg["t"] == "error" and v is not None:  # rate limited: back off, retry
+                    time.sleep(0.2)
+                    sent_at = None
+                elif msg["t"] != "room":
                     continue
-                v = msg["view"]
-                if msg["room"]["status"] == "finished":
-                    break
-                if v["toMove"] == seat:
+                else:
+                    v = msg["view"]
+                    if msg["room"]["status"] == "finished":
+                        break
+                key = (v["replay"], len(v["hand"]))
+                if v["toMove"] == seat and key != sent_at:
+                    sent_at = key
                     ws.send_json({"t": "act", "a": {"type": "play", "tile": v["hand"][-1]}})
             else:
                 raise AssertionError("bot game did not finish")

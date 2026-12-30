@@ -19,5 +19,72 @@
         ]
       }
     }
+  },
+  {
+    "id": "blind-bluff",
+    "minPlayers": 2,
+    "maxPlayers": 2,
+    "options": {
+      "chips": {
+        "default": 20,
+        "choices": [
+          10,
+          20,
+          30,
+          50
+        ]
+      },
+      "turn": {
+        "default": 30,
+        "choices": [
+          0,
+          10,
+          15,
+          20,
+          30,
+          45,
+          60,
+          90,
+          120
+        ]
+      },
+      "hands": {
+        "default": 0,
+        "choices": [
+          0,
+          15,
+          25,
+          40
+        ]
+      }
+    }
+  },
+  {
+    "id": "in-the-red",
+    "minPlayers": 3,
+    "maxPlayers": 10,
+    "options": {
+      "chips": {
+        "default": 9,
+        "choices": [
+          7,
+          9,
+          11,
+          13
+        ]
+      },
+      "turn": {
+        "default": 20,
+        "choices": [
+          0,
+          10,
+          15,
+          20,
+          30,
+          45,
+          60
+        ]
+      }
+    }
   }
 ]

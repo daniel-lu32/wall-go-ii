@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from .base import Game
+from .apex import Apex
 from .bean_jar import BeanJar
 from .blind_bluff import BlindBluff
 from .blind_holdem import BlindHoldem
@@ -35,6 +36,7 @@ ALL: list[type[Game]] = [
     HotHand,
     PerfectTen,
     Outbreak,
+    Apex,
 ]
 
 GAMES: dict[str, type[Game]] = {g.id: g for g in ALL}

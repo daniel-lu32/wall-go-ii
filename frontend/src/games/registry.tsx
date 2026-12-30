@@ -6,6 +6,7 @@ import { Spinner } from "@/components/ui";
 import type { ViewProps } from "./types";
 import BlindBluffArt from "./blind-bluff/Art";
 import MonochromeArt from "./monochrome/Art";
+import ApexArt from "./apex/Art";
 import OutbreakArt from "./outbreak/Art";
 import PerfectTenArt from "./perfect-ten/Art";
 import HotHandArt from "./hot-hand/Art";
@@ -32,6 +33,7 @@ function Loading() {
 type AnyView = ComponentType<ViewProps<any>>;
 
 export const ARTS: Record<string, ComponentType> = {
+  "apex": ApexArt,
   "outbreak": OutbreakArt,
   "perfect-ten": PerfectTenArt,
   "hot-hand": HotHandArt,
@@ -50,6 +52,7 @@ export const ARTS: Record<string, ComponentType> = {
 };
 
 export const VIEWS: Record<string, AnyView> = {
+  "apex": dynamic(() => import("./apex/View"), { ssr: false, loading: Loading }),
   "outbreak": dynamic(() => import("./outbreak/View"), { ssr: false, loading: Loading }),
   "perfect-ten": dynamic(() => import("./perfect-ten/View"), { ssr: false, loading: Loading }),
   "hot-hand": dynamic(() => import("./hot-hand/View"), { ssr: false, loading: Loading }),

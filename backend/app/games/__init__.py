@@ -7,12 +7,14 @@ from .bean_jar import BeanJar
 from .blind_bluff import BlindBluff
 from .blind_holdem import BlindHoldem
 from .granary_run import GranaryRun
+from .hot_hand import HotHand
 from .in_the_red import InTheRed
 from .memory_belt import MemoryBelt
 from .monochrome import Monochrome
 from .night_thief import NightThief
 from .prism import Prism
 from .odd_one_out import OddOneOut
+from .perfect_ten import PerfectTen
 from .triad import Triad
 from .under_the_cup import UnderTheCup
 
@@ -29,6 +31,8 @@ ALL: list[type[Game]] = [
     BeanJar,
     NightThief,
     Prism,
+    HotHand,
+    PerfectTen,
 ]
 
 GAMES: dict[str, type[Game]] = {g.id: g for g in ALL}

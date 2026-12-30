@@ -364,5 +364,48 @@
         ]
       }
     }
+  },
+  {
+    "id": "hot-hand",
+    "minPlayers": 2,
+    "maxPlayers": 12,
+    "options": {
+      "hands": {
+        "default": 10,
+        "choices": [
+          7,
+          10,
+          12,
+          15
+        ]
+      },
+      "turn": {
+        "default": 20,
+        "choices": [
+          10,
+          15,
+          20,
+          30,
+          45
+        ]
+      }
+    }
+  },
+  {
+    "id": "perfect-ten",
+    "minPlayers": 2,
+    "maxPlayers": 8,
+    "options": {
+      "window": {
+        "default": 10,
+        "choices": [
+          6,
+          8,
+          10,
+          15,
+          20
+        ]
+      }
+    }
   }
 ]

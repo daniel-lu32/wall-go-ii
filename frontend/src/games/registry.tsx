@@ -6,6 +6,8 @@ import { Spinner } from "@/components/ui";
 import type { ViewProps } from "./types";
 import BlindBluffArt from "./blind-bluff/Art";
 import MonochromeArt from "./monochrome/Art";
+import PerfectTenArt from "./perfect-ten/Art";
+import HotHandArt from "./hot-hand/Art";
 import PrismArt from "./prism/Art";
 import NightThiefArt from "./night-thief/Art";
 import BeanJarArt from "./bean-jar/Art";
@@ -29,6 +31,8 @@ function Loading() {
 type AnyView = ComponentType<ViewProps<any>>;
 
 export const ARTS: Record<string, ComponentType> = {
+  "perfect-ten": PerfectTenArt,
+  "hot-hand": HotHandArt,
   "prism": PrismArt,
   "night-thief": NightThiefArt,
   "bean-jar": BeanJarArt,
@@ -44,6 +48,8 @@ export const ARTS: Record<string, ComponentType> = {
 };
 
 export const VIEWS: Record<string, AnyView> = {
+  "perfect-ten": dynamic(() => import("./perfect-ten/View"), { ssr: false, loading: Loading }),
+  "hot-hand": dynamic(() => import("./hot-hand/View"), { ssr: false, loading: Loading }),
   "prism": dynamic(() => import("./prism/View"), { ssr: false, loading: Loading }),
   "night-thief": dynamic(() => import("./night-thief/View"), { ssr: false, loading: Loading }),
   "bean-jar": dynamic(() => import("./bean-jar/View"), { ssr: false, loading: Loading }),

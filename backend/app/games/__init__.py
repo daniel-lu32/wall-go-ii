@@ -48,6 +48,7 @@ from .seat_shuffle import SeatShuffle
 from .seed_money import SeedMoney
 from .turf_war import TurfWar
 from .strange_sums import StrangeSums
+from .make_ten import MakeTen
 from .snap_sums import SnapSums
 from .star_chart import StarChart
 from .steel_bluff import SteelBluff
@@ -113,6 +114,7 @@ ALL: list[type[Game]] = [
     SeedMoney,
     TurfWar,
     StrangeSums,
+    MakeTen,
 ]
 
 GAMES: dict[str, type[Game]] = {g.id: g for g in ALL}

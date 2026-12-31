@@ -6,6 +6,7 @@ import { type GameInfo, type GameMeta, type Kind } from "./common";
 import meta from "./meta.json";
 import blindBluff from "./blind-bluff/info";
 import monochrome from "./monochrome/info";
+import makeTen from "./make-ten/info";
 import strangeSums from "./strange-sums/info";
 import turfWar from "./turf-war/info";
 import seedMoney from "./seed-money/info";
@@ -61,7 +62,7 @@ import inTheRed from "./in-the-red/info";
 
 export type { GameInfo, GameMeta, Kind, OptionInfo, RuleSection } from "./common";
 
-export const CATALOG: GameInfo[] = [monochrome, blindBluff, inTheRed, triad, memoryBelt, blindHoldem, underTheCup, oddOneOut, granaryRun, beanJar, nightThief, prism, hotHand, perfectTen, outbreak, apex, nightCrossing, mirrorSiege, fourSticks, riggedDerby, cleanHands, ballotBox, seatShuffle, cornerTheMarket, formulaDraw, expressLift, luckyDice, pinkSlip, colorBrokers, parliament, pocketCourt, ghostWalls, starChart, fiveLamps, loopLine, marketDay, orderUp, benefactors, verdict, graveyardDash, sealedStakes, snapSums, changingHands, twoFaces, kingsLedger, middlePack, steelBluff, stormTicker, tallTales, deepSeam, handPicked, seedMoney, turfWar, strangeSums];
+export const CATALOG: GameInfo[] = [monochrome, blindBluff, inTheRed, triad, memoryBelt, blindHoldem, underTheCup, oddOneOut, granaryRun, beanJar, nightThief, prism, hotHand, perfectTen, outbreak, apex, nightCrossing, mirrorSiege, fourSticks, riggedDerby, cleanHands, ballotBox, seatShuffle, cornerTheMarket, formulaDraw, expressLift, luckyDice, pinkSlip, colorBrokers, parliament, pocketCourt, ghostWalls, starChart, fiveLamps, loopLine, marketDay, orderUp, benefactors, verdict, graveyardDash, sealedStakes, snapSums, changingHands, twoFaces, kingsLedger, middlePack, steelBluff, stormTicker, tallTales, deepSeam, handPicked, seedMoney, turfWar, strangeSums, makeTen];
 
 export const META: Record<string, GameMeta> = Object.fromEntries(
   (meta as unknown as GameMeta[]).map((m) => [m.id, m]),

@@ -18,39 +18,52 @@ export function GameArt({ id }: { id: string }) {
   );
 }
 
+/** A comfortable practice table: a duel is two players; a group game seats six where it can. */
+export function practicePlayers(min: number, max: number): number {
+  return max <= 2 ? 2 : Math.min(max, Math.max(min, 6));
+}
+
 /** Create a table (with options) or start straight away against the computer. */
 export function GameActions({ id }: { id: string }) {
   const router = useRouter();
   const room = useGame((s) => s.room);
   const conn = useGame((s) => s.conn);
   const [open, setOpen] = useState(false);
+  const [practice, setPractice] = useState(false);
   const pending = useRef<"table" | "solo" | null>(null);
-  const meta = META[id];
+  const players = useRef(2);
 
   useEffect(() => {
     if (!room || room.game !== id || !pending.current) return;
     if (pending.current === "solo") {
-      const need = meta.minPlayers - room.members.length;
+      const need = players.current - room.members.length;
       for (let i = 0; i < need; i++) send({ t: "bot.add" });
       send({ t: "start" });
     }
     pending.current = null;
     router.push(`/room?code=${room.code}`);
-  }, [room, id, meta, router]);
-
-  const solo = () => {
-    pending.current = "solo";
-    createRoom(id, {}, false);
-  };
+  }, [room, id, router]);
 
   return (
     <div className="mt-7 flex flex-wrap gap-3">
       <Button variant="gold" size="lg" disabled={conn !== "open"} onClick={() => setOpen(true)}>
         Open a table
       </Button>
-      <Button variant="ink" size="lg" disabled={conn !== "open"} onClick={solo}>
+      <Button variant="ink" size="lg" disabled={conn !== "open"} onClick={() => setPractice(true)}>
         Practice vs computer
       </Button>
+      <PracticeDialog
+        key={id}
+        id={id}
+        open={practice}
+        onClose={() => setPractice(false)}
+        onStart={(count, opts) => {
+          players.current = count;
+          pending.current = "solo";
+          createRoom(id, opts, false);
+          setPractice(false);
+        }}
+      />
       <CreateDialog
         id={id}
         open={open}
@@ -62,6 +75,58 @@ export function GameActions({ id }: { id: string }) {
         }}
       />
     </div>
+  );
+}
+
+function PracticeDialog({
+  id,
+  open,
+  onClose,
+  onStart,
+}: {
+  id: string;
+  open: boolean;
+  onClose: () => void;
+  onStart: (players: number, opts: Record<string, unknown>) => void;
+}) {
+  const meta = META[id];
+  const info = BY_ID[id];
+  const [count, setCount] = useState(() => practicePlayers(meta.minPlayers, meta.maxPlayers));
+  const [opts, setOpts] = useState<Record<string, unknown>>(() =>
+    Object.fromEntries(Object.entries(meta.options).map(([k, o]) => [k, o.default])),
+  );
+  const fixed = meta.minPlayers === meta.maxPlayers;
+  const btn = "size-9 rounded-full border border-paper-300 bg-white font-display text-lg font-bold text-ink-800 shadow-sm hover:bg-paper-100 disabled:opacity-30";
+  return (
+    <Modal open={open} onClose={onClose} title={`Practice ${info.name}`}>
+      <div className="space-y-5">
+        <div className="flex items-center justify-between gap-4 rounded-xl border border-paper-300 bg-paper-50 p-3">
+          <div>
+            <span className="block text-sm font-semibold text-ink-800">Players at the table</span>
+            <span className="text-xs text-ink-500">
+              You and {count - 1} computer player{count === 2 ? "" : "s"}
+              {fixed ? "." : `. This game seats ${meta.minPlayers} to ${meta.maxPlayers}.`}
+            </span>
+          </div>
+          {!fixed && (
+            <div className="flex shrink-0 items-center gap-2">
+              <button className={btn} disabled={count <= meta.minPlayers} onClick={() => setCount(count - 1)} aria-label="Fewer players">
+                −
+              </button>
+              <span className="w-8 text-center font-display text-2xl font-bold tabular-nums text-ink-900">{count}</span>
+              <button className={btn} disabled={count >= meta.maxPlayers} onClick={() => setCount(count + 1)} aria-label="More players">
+                +
+              </button>
+            </div>
+          )}
+        </div>
+        <OptionsForm id={id} value={opts} onChange={setOpts} />
+        <p className="text-xs text-ink-500">Practice tables are private and unrated. When only the computer players have something to do, use Skip ahead to cut a wait short.</p>
+        <Button variant="garnet" size="lg" className="w-full" onClick={() => onStart(count, opts)}>
+          Start practice
+        </Button>
+      </div>
+    </Modal>
   );
 }
 

@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import datetime as dt
 import time
+from collections import Counter
 
 from .. import ratings
 from . import MatchRecord, Store, apply_match, random_name
@@ -19,6 +21,9 @@ class MemoryStore(Store):
         self.profiles: dict[str, dict] = {}
         self.stats: dict[tuple[str, str], dict] = {}
         self.matches: list[dict] = []
+        self.visit_rows: dict[tuple, list] = {}
+        self.usage: Counter = Counter()
+        self.peaks: dict[dt.date, tuple[int, dt.datetime]] = {}
 
     async def ensure_profile(self, pid: str, guest: bool, name: str | None) -> dict:
         p = self.profiles.get(pid)
@@ -188,3 +193,65 @@ class MemoryStore(Store):
             if len(out) >= limit:
                 break
         return out
+
+    # ---- site statistics ----------------------------------------------------------
+    async def record_usage(self, visits: list[tuple], counts: list[tuple], peaks: list[tuple]) -> None:
+        for day, visitor, path, views, ref, device in visits:
+            row = self.visit_rows.setdefault((day, visitor, path), [0, ref, device])
+            row[0] += views
+            if row[1] is None:
+                row[1] = ref
+        for day, game, metric, amount in counts:
+            self.usage[(day, game, metric)] += amount
+        for day, peak, at in peaks:
+            best = self.peaks.get(day)
+            if best is None or peak > best[0]:
+                self.peaks[day] = (peak, at)
+
+    async def usage_stats(self, since: dt.date) -> dict:
+        daily: dict[dt.date, dict] = {}
+        pages: dict[str, dict] = {}
+        refs: Counter = Counter()
+        devices: Counter = Counter()
+        seen_ref: set = set()
+        seen_dev: set = set()
+        seen_day: set = set()
+        for (day, visitor, path), (views, ref, device) in self.visit_rows.items():
+            if day < since:
+                continue
+            d = daily.setdefault(day, {"visitors": 0, "views": 0})
+            d["views"] += views
+            if (day, visitor) not in seen_day:
+                seen_day.add((day, visitor))
+                d["visitors"] += 1
+            pg = pages.setdefault(path, {"views": 0, "visitors": set()})
+            pg["views"] += views
+            pg["visitors"].add((day, visitor))
+            if ref and (day, visitor, ref) not in seen_ref:
+                seen_ref.add((day, visitor, ref))
+                refs[ref] += 1
+            if (day, visitor) not in seen_dev:
+                seen_dev.add((day, visitor))
+                devices[device or "desktop"] += 1
+        new_players: Counter = Counter()
+        for p in self.profiles.values():
+            day = dt.datetime.fromtimestamp(p["createdAt"], dt.UTC).date()
+            if day >= since:
+                new_players[(day, p["guest"])] += 1
+        return {
+            "daily": [{"day": d, **v} for d, v in sorted(daily.items())],
+            "pages": sorted(
+                ({"path": k, "views": v["views"], "visitors": len(v["visitors"])} for k, v in pages.items()),
+                key=lambda r: -r["views"],
+            )[:30],
+            "referrers": [{"host": h, "visitors": n} for h, n in refs.most_common(20)],
+            "devices": dict(devices),
+            "usage": [(d, g, m, n) for (d, g, m), n in self.usage.items() if d >= since],
+            "peaks": [(d, n, at) for d, (n, at) in self.peaks.items() if d >= since],
+            "players": [(d, guest, n) for (d, guest), n in new_players.items()],
+            "totals": {
+                "players": len(self.profiles),
+                "accounts": sum(1 for p in self.profiles.values() if not p["guest"]),
+                "matches": len(self.matches),
+            },
+        }

@@ -21,6 +21,7 @@ class Settings:
     supabase_anon_key: str | None
     supabase_jwt_secret: str | None
     database_url: str | None
+    stats_key: str | None = None
 
     @property
     def supabase(self) -> bool:
@@ -54,4 +55,5 @@ def load_settings() -> Settings:
         supabase_anon_key=os.getenv("SUPABASE_ANON_KEY") or None,
         supabase_jwt_secret=os.getenv("SUPABASE_JWT_SECRET") or None,
         database_url=os.getenv("DATABASE_URL") or None,
+        stats_key=os.getenv("STATS_KEY") or None,
     )

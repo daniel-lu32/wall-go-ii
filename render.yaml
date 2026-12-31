@@ -31,3 +31,11 @@ services:
         sync: false
       - key: SUPABASE_ANON_KEY
         sync: false
+      # Opens the site statistics page (/stats). Render makes one up: copy it from the
+      # service's Environment tab.
+      - key: STATS_KEY
+        generateValue: true
+      # Only for older Supabase projects that still sign tokens with a shared secret
+      # (Project Settings -> JWT Keys -> "Legacy JWT secret"). New projects leave it empty.
+      - key: SUPABASE_JWT_SECRET
+        sync: false

@@ -6,15 +6,19 @@ Run locally:  uv run uvicorn app.main:app --reload --port 8000
 from __future__ import annotations
 
 import asyncio
+import datetime as dt
+import hmac
 import logging
 import time
 from collections import defaultdict, deque
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, suppress
+from urllib.parse import urlsplit
 
 import orjson
-from fastapi import Depends, FastAPI, Header, HTTPException, Request, WebSocket, WebSocketDisconnect
+from fastapi import Depends, FastAPI, Header, HTTPException, Request, Response, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 
+from .analytics import Analytics, build_report, utc_day
 from .auth import Authenticator, AuthError, Identity
 from .games import GAMES
 from .realtime import Conn, Hub, User
@@ -28,15 +32,43 @@ settings = load_settings()
 store = make_store(settings)
 auth = Authenticator(settings)
 hub = Hub(store)
+analytics = Analytics(settings.secret_key, set(GAMES))
+hub.analytics = analytics
+FLUSH_EVERY = 60.0
+
+
+async def flush_stats() -> None:
+    """Write the counts gathered since the last flush in one batch."""
+    analytics.online(hub.online())
+    if not analytics.pending():
+        return
+    batch = analytics.drain()
+    try:
+        await store.record_usage(*batch)
+    except Exception:
+        log.exception("could not save statistics; keeping them for the next flush")
+        analytics.restore(*batch)
+
+
+async def _stats_loop() -> None:
+    while True:
+        await asyncio.sleep(FLUSH_EVERY)
+        await flush_stats()
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     await store.start()
     hub.start()
+    flusher = asyncio.create_task(_stats_loop())
     log.info("store=%s supabase=%s origins=%s", store.kind, settings.supabase, settings.allowed_origins)
     yield
+    flusher.cancel()
+    with suppress(asyncio.CancelledError):
+        await flusher
     await hub.stop()
+    with suppress(Exception):
+        await flush_stats()
     await store.close()
 
 
@@ -45,7 +77,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=list(settings.allowed_origins),
     allow_methods=["GET", "POST", "PATCH", "OPTIONS"],
-    allow_headers=["Authorization", "Content-Type"],
+    allow_headers=["Authorization", "Content-Type", "X-Stats-Key"],
     max_age=86400,
 )
 
@@ -72,6 +104,7 @@ class RateLimiter:
 
 
 guest_limiter = RateLimiter(20, 3600)
+track_limiter = RateLimiter(240, 60)
 
 
 def client_ip(request: Request) -> str:
@@ -118,6 +151,46 @@ async def guest(request: Request) -> dict:
     uid, token = auth.issue_guest()
     profile = await store.ensure_profile(uid, True, None)
     return {"token": token, "profile": profile}
+
+
+@app.post("/api/track", status_code=204)
+async def track(request: Request) -> Response:
+    """A page-view beacon: {"p": path, "r": referrer}, sent as text/plain so it needs no preflight."""
+    ip = client_ip(request)
+    if track_limiter.allow(ip):
+        body = await request.body()
+        if 0 < len(body) <= 2000:
+            try:
+                data = orjson.loads(body)
+            except orjson.JSONDecodeError:
+                data = None
+            if isinstance(data, dict):
+                own = urlsplit(request.headers.get("origin") or "").hostname
+                analytics.track(data.get("p"), data.get("r"), request.headers.get("user-agent", ""), ip, own)
+    return Response(status_code=204)
+
+
+@app.get("/api/stats")
+async def stats(days: int = 30, x_stats_key: str | None = Header(default=None)) -> dict:
+    """Site statistics for the owner. Needs STATS_KEY in production (sent as X-Stats-Key)."""
+    key = settings.stats_key
+    if key:
+        if not x_stats_key or not hmac.compare_digest(x_stats_key.encode(), key.encode()):
+            raise HTTPException(403, "Wrong statistics key.")
+    elif settings.env == "production":
+        raise HTTPException(403, "Statistics are off: set STATS_KEY on the server to turn them on.")
+    days = max(1, min(days, 365))
+    await flush_stats()
+    since = utc_day() - dt.timedelta(days=days - 1)
+    raw = await store.usage_stats(since)
+    report = build_report(raw, since, days, {})  # the site maps ids to names itself
+    report["now"] = {
+        "online": hub.online(),
+        "tables": len(hub.rooms),
+        "playing": sum(1 for r in hub.rooms.values() if r.status == "playing"),
+        "store": store.kind,
+    }
+    return report
 
 
 @app.get("/api/me")
@@ -206,6 +279,7 @@ async def websocket(ws: WebSocket) -> None:
             return
         profile = await store.ensure_profile(ident.id, ident.guest, ident.name)
         conn.user = User(id=ident.id, name=profile["name"], guest=ident.guest, avatar=profile.get("avatar"))
+        hub.stat("sessions")
         writer = asyncio.create_task(conn.writer())
         hub.attach(conn)
         conn.send({"t": "welcome", "me": {**profile, "guest": ident.guest}, "now": time.time()})

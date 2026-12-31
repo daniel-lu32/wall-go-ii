@@ -8,6 +8,8 @@ set. Both follow the same interface, and both compute ratings the same way in
 
 from __future__ import annotations
 
+import datetime as dt
+
 import random
 from dataclasses import dataclass, field
 
@@ -116,6 +118,16 @@ class Store:
         raise NotImplementedError
 
     async def recent_matches(self, limit: int = 20, game_id: str | None = None, pid: str | None = None) -> list[dict]:
+        raise NotImplementedError
+
+    # ---- site statistics (see app/analytics.py) ------------------------------------
+    async def record_usage(self, visits: list[tuple], counts: list[tuple], peaks: list[tuple]) -> None:
+        """Add one batch: visits (day, visitor, path, views, referrer, device), counts
+        (day, game_id, metric, amount) and online peaks (day, peak, at)."""
+        raise NotImplementedError
+
+    async def usage_stats(self, since: dt.date) -> dict:
+        """Raw aggregates from `since` (a UTC day) on, for analytics.build_report."""
         raise NotImplementedError
 
 

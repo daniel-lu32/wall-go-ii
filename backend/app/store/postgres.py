@@ -297,3 +297,98 @@ class PostgresStore(Store):
             }
             for r in rows
         ]
+
+    # ---- site statistics ----------------------------------------------------------
+    async def record_usage(self, visits: list[tuple], counts: list[tuple], peaks: list[tuple]) -> None:
+        async with self.db.acquire() as conn, conn.transaction():
+            if visits:
+                await conn.executemany(
+                    """
+                    insert into gg.visits (day, visitor, path, views, referrer, device)
+                    values ($1, $2, $3, $4, $5, $6)
+                    on conflict (day, visitor, path) do update
+                      set views = gg.visits.views + excluded.views,
+                          referrer = coalesce(gg.visits.referrer, excluded.referrer)
+                    """,
+                    visits,
+                )
+            if counts:
+                await conn.executemany(
+                    """
+                    insert into gg.usage_daily (day, game_id, metric, value) values ($1, $2, $3, $4)
+                    on conflict (day, game_id, metric) do update set value = gg.usage_daily.value + excluded.value
+                    """,
+                    counts,
+                )
+            if peaks:
+                await conn.executemany(
+                    """
+                    insert into gg.online_daily (day, peak, at) values ($1, $2, $3)
+                    on conflict (day) do update
+                      set at = case when excluded.peak > gg.online_daily.peak then excluded.at else gg.online_daily.at end,
+                          peak = greatest(gg.online_daily.peak, excluded.peak)
+                    """,
+                    peaks,
+                )
+            # Visits are the only table that grows with traffic; keep about a year of it.
+            await conn.execute("delete from gg.visits where day < current_date - 400")
+
+    async def usage_stats(self, since: dt.date) -> dict:
+        async with self.db.acquire() as conn:
+            daily = await conn.fetch(
+                """
+                select day, count(distinct visitor) as visitors, sum(views)::bigint as views
+                from gg.visits where day >= $1 group by day order by day
+                """,
+                since,
+            )
+            pages = await conn.fetch(
+                """
+                select path, sum(views)::bigint as views, count(*) as visitors
+                from gg.visits where day >= $1 group by path order by views desc limit 30
+                """,
+                since,
+            )
+            refs = await conn.fetch(
+                """
+                select referrer as host, count(distinct (day, visitor)) as visitors
+                from gg.visits where day >= $1 and referrer is not null
+                group by referrer order by visitors desc limit 20
+                """,
+                since,
+            )
+            devices = await conn.fetch(
+                """
+                select device, count(*) as n from (
+                  select distinct on (day, visitor) day, visitor, coalesce(device, 'desktop') as device
+                  from gg.visits where day >= $1
+                ) v group by device
+                """,
+                since,
+            )
+            usage = await conn.fetch("select day, game_id, metric, value from gg.usage_daily where day >= $1", since)
+            peaks = await conn.fetch("select day, peak, at from gg.online_daily where day >= $1", since)
+            players = await conn.fetch(
+                """
+                select (created_at at time zone 'utc')::date as day, guest, count(*) as n
+                from gg.profiles where created_at >= $1 group by 1, 2
+                """,
+                dt.datetime.combine(since, dt.time(), dt.UTC),
+            )
+            totals = await conn.fetchrow(
+                """
+                select (select count(*) from gg.profiles) as players,
+                       (select count(*) from gg.profiles where not guest) as accounts,
+                       (select count(*) from gg.matches) as matches
+                """
+            )
+        return {
+            "daily": [{"day": r["day"], "visitors": r["visitors"], "views": r["views"]} for r in daily],
+            "pages": [{"path": r["path"], "views": r["views"], "visitors": r["visitors"]} for r in pages],
+            "referrers": [{"host": r["host"], "visitors": r["visitors"]} for r in refs],
+            "devices": {r["device"]: r["n"] for r in devices},
+            "usage": [(r["day"], r["game_id"], r["metric"], r["value"]) for r in usage],
+            "peaks": [(r["day"], r["peak"], r["at"]) for r in peaks],
+            "players": [(r["day"], r["guest"], r["n"]) for r in players],
+            "totals": dict(totals),
+        }

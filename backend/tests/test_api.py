@@ -122,3 +122,40 @@ def test_bot_game_runs_itself():
                 raise AssertionError("bot game did not finish")
             ws.send_json({"t": "chat", "text": "gg"})
             recv_until(ws, lambda m: m["t"] == "chat" and m["message"]["text"] == "gg")
+
+
+def test_skip_ahead_ends_a_wait_nobody_human_owes():
+    with TestClient(app) as client:
+        token = guest(client)
+        with client.websocket_connect("/ws") as ws:
+            ws.send_json({"t": "auth", "token": token})
+            recv_until(ws, lambda m: m["t"] == "welcome")
+            ws.send_json({"t": "create", "game": "hand-picked", "opts": {}, "public": False})
+            recv_until(ws, lambda m: m["t"] == "room")
+            ws.send_json({"t": "bot.add"})
+            recv_until(ws, lambda m: m["t"] == "room" and len(m["room"]["members"]) == 2)
+            ws.send_json({"t": "start"})
+            deadline = time.time() + 60
+            acted = set()
+            while time.time() < deadline:
+                msg = ws.receive_json()
+                if msg["t"] != "room" or not msg["view"]:
+                    continue
+                v, me = msg["view"], msg["you"]["seat"]
+                if v["phase"] == "pick" and v["challenger"] == me and ("p", v["round"]) not in acted:
+                    acted.add(("p", v["round"]))
+                    assert not msg["room"]["hurry"]["ok"]  # I owe a move: no skipping
+                    free = next(i for i, s in enumerate(v["crowd"]) if not s["used"])
+                    ws.send_json({"t": "act", "a": {"type": "pick", "spectator": free, "throw": "rock"}})
+                elif v["phase"] == "bet" and v["bettor"] == me and ("b", v["round"]) not in acted:
+                    acted.add(("b", v["round"]))
+                    ws.send_json({"t": "act", "a": {"type": "bet", "call": "win"}})
+                elif v["phase"] == "reveal" and msg["room"]["hurry"]["ok"]:
+                    rnd, asked = v["round"], time.time()
+                    ws.send_json({"t": "hurry"})
+                    nxt = recv_until(ws, lambda m: m["t"] == "room" and m["view"] and m["view"]["round"] > rnd)
+                    assert time.time() - asked < 2.5  # the 3.5 s reveal pause was cut short
+                    assert nxt["room"]["hurry"]["ids"] == []
+                    break
+            else:
+                raise AssertionError("never reached a skippable reveal")

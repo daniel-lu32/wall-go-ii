@@ -36,6 +36,15 @@ export default function About() {
           </p>
         </section>
         <section>
+          <Divider>Privacy</Divider>
+          <p className="mt-5">
+            The site counts visits and games anonymously so we can see what people enjoy: which pages are opened, which games
+            are played and for how long. Visitors are counted with a code that changes every day, so no visit can be linked to
+            the next one. No cookies are used for this, and no addresses are stored. If your browser sends Do Not Track or
+            Global Privacy Control, page visits aren&apos;t counted at all.
+          </p>
+        </section>
+        <section>
           <Divider>Credits</Divider>
           <p className="mt-5">
             The rules of these games are adapted from matches played on Korean strategy game shows of the 2010s. Names, art

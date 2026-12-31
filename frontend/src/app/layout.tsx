@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Nav } from "@/components/Nav";
 import { ConnectionBanner, Providers } from "@/components/Providers";
 import { Seal } from "@/components/Logo";
+import { Tracker } from "@/components/Tracker";
 import "./globals.css";
 
 const cinzel = Cinzel({ subsets: ["latin"], weight: ["400", "600", "700", "800", "900"], variable: "--font-cinzel" });
@@ -30,6 +31,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <div className="flex-1">{children}</div>
         <Footer />
         <Providers />
+        <Tracker />
       </body>
     </html>
   );

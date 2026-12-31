@@ -246,6 +246,7 @@ function GameView({ room, isHost }: { room: RoomMeta; isHost: boolean }) {
     <div className="grid gap-5 xl:grid-cols-[1fr_330px]">
       <div className="min-w-0 space-y-5">
         {room.status === "finished" && <Results room={room} isHost={isHost} />}
+        {room.status === "playing" && <SkipAhead room={room} />}
         <View view={view as never} seat={you?.seat ?? null} room={room} act={act} />
       </div>
       <aside className="space-y-5">
@@ -266,6 +267,40 @@ function GameView({ room, isHost }: { room: RoomMeta; isHost: boolean }) {
           {tab === "chat" ? <Chat compact /> : <Log events={view.events} />}
         </Panel>
       </aside>
+    </div>
+  );
+}
+
+/** Cut short a timed wait (talk time, a reveal pause) once every seated human agrees. */
+function SkipAhead({ room }: { room: RoomMeta }) {
+  const you = useGame((s) => s.you);
+  const deadline = useGame((s) => s.view?.deadline ?? null);
+  const ok = !!room.hurry?.ok && you?.seat !== null && you?.seat !== undefined;
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    setShown(false);
+    if (!ok) return;
+    // Bots answer within about two seconds; only offer a skip for waits that outlast them.
+    const t = setTimeout(() => setShown(true), 2300);
+    return () => clearTimeout(t);
+  }, [ok, deadline]);
+  if (!ok || !shown || !you) return null;
+  const asked = room.hurry!.ids.includes(you.id);
+  const humans = room.members.filter((m) => !m.bot && m.online && !m.autopilot).length;
+  return (
+    <div className="flex items-center justify-end gap-3 animate-rise">
+      {asked ? (
+        <span className="text-xs text-ink-500">
+          Waiting for {humans - room.hurry!.ids.length} more player{humans - room.hurry!.ids.length === 1 ? "" : "s"} to skip…
+        </span>
+      ) : (
+        <>
+          <span className="text-xs text-ink-500">{humans > 1 ? "Everyone must agree." : "Nobody needs this time."}</span>
+          <Button variant="ink" size="sm" onClick={() => send({ t: "hurry" })}>
+            Skip ahead ⏭
+          </Button>
+        </>
+      )}
     </div>
   );
 }

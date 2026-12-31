@@ -47,8 +47,13 @@ the first time it starts. The schema is in `backend/app/store/schema.sql` if you
 2. **New → Blueprint**, choose this repository. Render reads `render.yaml`.
 3. When it asks for values, paste `DATABASE_URL`, `SUPABASE_URL` and `SUPABASE_ANON_KEY` from step 1. (Leaving them
    empty also works: guests only, nothing saved.)
+   Render also asks for `SUPABASE_JWT_SECRET`: leave it empty unless your Supabase project is an older one that still
+   lists a **Legacy JWT secret** under Project Settings → JWT Keys (new projects sign tokens with keys the server
+   fetches on its own).
 4. Deploy. When it is live, open `https://<your-service>.onrender.com/api/health` and check it says `"ok": true` and
    `"store": "postgres"`.
+5. Site statistics: Render generates a `STATS_KEY`. Copy it from the service's **Environment** tab, open
+   `https://genius-games.daniellu345.workers.dev/stats` and paste it once (the browser remembers it).
 
 The free plan sleeps after 15 idle minutes; the site shows "waking the game server" for up to a minute on the next
 visit. The **Starter** plan ($7/month) stays awake. Switch plans in the Render dashboard whenever you like.
@@ -63,6 +68,15 @@ redeploy:
 npm install            # once, at the repo root (installs wrangler)
 npm run deploy:web     # builds the static site and uploads it to Cloudflare
 ```
+
+### Site statistics
+
+`/stats` shows visitors, page views, where visits come from, devices, new players and, per game, tables opened, games
+started and finished, practice versus multiplayer, average length, seats taken by people and by computer players,
+skips and chat. Counting is anonymous: a visitor is a keyed hash of the day, address and browser that changes every
+day, so visits can't be linked across days. No cookies are set and no addresses are stored. Browsers that send Do Not
+Track or Global Privacy Control are not counted. Counts are buffered in memory and written once a minute in a single
+batch, so traffic costs the database almost nothing. Raw visit rows are deleted after 400 days.
 
 ### 4. Retire the old Hedgerow site (optional)
 
@@ -103,6 +117,8 @@ browser ── static pages (Cloudflare) ─────────────
   through bounded per-connection queues, so a slow phone can't stall a table.
 - `backend/app/store/`: profiles, match history, per-game stats and OpenSkill ratings, written in one transaction per
   match.
+- `backend/app/analytics.py`: anonymous visit and usage counters, flushed to `gg.visits`, `gg.usage_daily` and
+  `gg.online_daily` once a minute; `/api/stats` (needs `STATS_KEY`) feeds the `/stats` page.
 - `frontend/src/games/<id>/`: each game's table UI (`View.tsx`) and card art (`Art.tsx`); `catalog.ts` holds names and
   rules; `meta.json` (player counts and options) is generated from the backend with `npm run meta`.
 

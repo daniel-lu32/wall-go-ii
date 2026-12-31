@@ -28,6 +28,7 @@ from .store import MatchPlayer, MatchRecord, clean_name
 if TYPE_CHECKING:
     from fastapi import WebSocket
 
+    from .analytics import Analytics
     from .store import Store
 
 log = logging.getLogger("gg.realtime")
@@ -153,6 +154,9 @@ class Room:
         self._bots: dict[int, asyncio.TimerHandle] = {}
         self._chat_id = 0
         self._rng = random.Random()
+        # "Skip ahead": the humans who asked to end the current timed wait early.
+        self._hurry: set[str] = set()
+        self._hurry_for: float | None = None
 
     # ---- lookup -------------------------------------------------------------------
     @property
@@ -317,6 +321,11 @@ class Room:
         self.rating = {}
         for m in self.members:
             m.autopilot = False
+        humans = sum(1 for m in self.members if not m.bot)
+        self.hub.stat("games", self.game_id)
+        self.hub.stat("practice" if humans <= 1 else "multiplayer", self.game_id)
+        self.hub.stat("seats_human", self.game_id, humans)
+        self.hub.stat("seats_bot", self.game_id, len(self.members) - humans)
         self.system(f"Game {self.match_no} begins.")
         self.changed()
 
@@ -340,6 +349,45 @@ class Room:
         except Exception:
             log.exception("game %s crashed on action %r", self.game_id, action)
             raise GameError("That move caused an error on the server.") from None
+        self.touch()
+        self.changed()
+
+    def hurry_ok(self) -> bool:
+        """A wait can be skipped when no human owes a move and the timer has a while to run."""
+        g = self.game
+        if g is None or g.finished or self.status != "playing" or not g.deadline:
+            return False
+        if g.deadline - time.time() < 1.5:
+            return False
+        waiting = set(g.awaiting())
+        return not any(i in waiting and not m.bot and not m.autopilot for i, m in enumerate(self.members[: g.n]))
+
+    def hurry_ids(self) -> list[str]:
+        g = self.game
+        return sorted(self._hurry) if g is not None and self._hurry_for == g.deadline else []
+
+    def hurry(self, conn: Conn) -> None:
+        """A seated human asks to skip the rest of a timed wait; once every seated human has, it ends."""
+        assert conn.user is not None
+        g = self.game
+        if g is None or self.seat_of(conn.user.id) is None:
+            raise GameError("Only players can skip ahead.")
+        if not self.hurry_ok():
+            raise GameError("There is nothing to skip right now.")
+        if self._hurry_for != g.deadline:
+            self._hurry, self._hurry_for = set(), g.deadline
+        self._hurry.add(conn.user.id)
+        humans = {m.id for m in self.members[: g.n] if not m.bot and not m.autopilot and m.conns}
+        if not humans <= self._hurry:
+            self.broadcast()
+            return
+        self._hurry, self._hurry_for = set(), None
+        self.hub.stat("skips", self.game_id)
+        try:
+            g.timeout(time.time())
+        except Exception:
+            log.exception("game %s crashed when skipping ahead", self.game_id)
+            g.deadline = None
         self.touch()
         self.changed()
 
@@ -443,6 +491,8 @@ class Room:
     def _finish(self) -> None:
         g = self.game
         assert g is not None
+        self.hub.stat("finished", self.game_id)
+        self.hub.stat("seconds", self.game_id, int(max(0.0, time.time() - self.started_at)))
         try:
             self.results = g.results()
         except Exception:
@@ -496,6 +546,7 @@ class Room:
         text = " ".join(text.split())[:400]
         if not text:
             return
+        self.hub.stat("chat", self.game_id)
         target = None
         if isinstance(to, str) and to:
             tm = self.member(to)
@@ -546,6 +597,7 @@ class Room:
             "watchers": [{"id": m.id, "name": m.name} for m in self.watchers.values() if m.conns],
             "results": self.results,
             "rating": {k: {"before": v["before"], "after": v["after"]} for k, v in self.rating.items()},
+            "hurry": {"ok": self.hurry_ok(), "ids": self.hurry_ids()},
         }
 
     def broadcast(self) -> None:
@@ -603,6 +655,11 @@ class Hub:
         self._lobby_handle: asyncio.TimerHandle | None = None
         self._tasks: set[asyncio.Task] = set()
         self._janitor: asyncio.Task | None = None
+        self.analytics: Analytics | None = None
+
+    def stat(self, metric: str, game: str = "", amount: int = 1) -> None:
+        if self.analytics is not None:
+            self.analytics.count(metric, game, amount)
 
     # ---- lifecycle --------------------------------------------------------------------
     def start(self) -> None:
@@ -649,6 +706,8 @@ class Hub:
     def attach(self, conn: Conn) -> None:
         assert conn.user is not None
         self.users.setdefault(conn.user.id, set()).add(conn)
+        if self.analytics is not None:
+            self.analytics.online(self.online())
         self.lobby_changed()
 
     def detach(self, conn: Conn) -> None:
@@ -724,6 +783,7 @@ class Hub:
         room = Room(self, self.new_code(), game_cls, conn.user, opts if isinstance(opts, dict) else {}, public is not False)
         self.rooms[room.code] = room
         room.join(conn)
+        self.stat("tables", game_cls.id)
         return room
 
     def join_room(self, conn: Conn, code: object) -> Room:
@@ -778,6 +838,8 @@ class Hub:
                 room.start(conn)
             elif t == "bot.add":
                 room.add_bot(conn)
+            elif t == "hurry":
+                room.hurry(conn)
             elif t == "remove":
                 room.remove_member(conn, str(msg.get("id")))
             elif t == "opts":

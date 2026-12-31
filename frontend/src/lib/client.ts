@@ -37,6 +37,8 @@ export type RoomMeta = {
   watchers: { id: string; name: string }[];
   results: Result[] | null;
   rating: Record<string, { before: number; after: number }>;
+  /** "Skip ahead": whether the current timed wait can be cut short, and who has asked. */
+  hurry?: { ok: boolean; ids: string[] };
 };
 
 export type GameEvent = { id: number; kind: string; text: string; [k: string]: unknown };

@@ -70,3 +70,34 @@ alter table gg.profiles          enable row level security;
 alter table gg.matches           enable row level security;
 alter table gg.match_players     enable row level security;
 alter table gg.player_game_stats enable row level security;
+
+-- Anonymous site statistics. A visitor is a keyed hash that changes every day
+-- (no address or cookie is stored), so these give daily visitor counts only.
+create table if not exists gg.visits (
+  day       date not null,
+  visitor   text not null,
+  path      text not null,
+  views     integer not null default 1,
+  referrer  text,
+  device    text,
+  primary key (day, visitor, path)
+);
+
+-- Daily counters: tables opened, games started and finished, seats, minutes, ...
+create table if not exists gg.usage_daily (
+  day      date not null,
+  game_id  text not null default '',
+  metric   text not null,
+  value    bigint not null default 0,
+  primary key (day, game_id, metric)
+);
+
+create table if not exists gg.online_daily (
+  day   date primary key,
+  peak  integer not null,
+  at    timestamptz not null
+);
+
+alter table gg.visits       enable row level security;
+alter table gg.usage_daily  enable row level security;
+alter table gg.online_daily enable row level security;

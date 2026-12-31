@@ -44,6 +44,7 @@ from .seat_shuffle import SeatShuffle
 from .snap_sums import SnapSums
 from .star_chart import StarChart
 from .triad import Triad
+from .two_faces import TwoFaces
 from .under_the_cup import UnderTheCup
 from .verdict import Verdict
 
@@ -91,6 +92,7 @@ ALL: list[type[Game]] = [
     SealedStakes,
     SnapSums,
     ChangingHands,
+    TwoFaces,
 ]
 
 GAMES: dict[str, type[Game]] = {g.id: g for g in ALL}

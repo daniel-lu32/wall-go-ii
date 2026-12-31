@@ -1162,5 +1162,29 @@
         ]
       }
     }
+  },
+  {
+    "id": "storm-ticker",
+    "minPlayers": 3,
+    "maxPlayers": 12,
+    "options": {
+      "days": {
+        "default": 6,
+        "choices": [
+          4,
+          6,
+          8
+        ]
+      },
+      "turn": {
+        "default": 45,
+        "choices": [
+          30,
+          45,
+          60,
+          90
+        ]
+      }
+    }
   }
 ]

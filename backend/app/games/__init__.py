@@ -27,6 +27,7 @@ from .mirror_siege import MirrorSiege
 from .monochrome import Monochrome
 from .night_crossing import NightCrossing
 from .night_thief import NightThief
+from .order_up import OrderUp
 from .outbreak import Outbreak
 from .pink_slip import PinkSlip
 from .pocket_court import PocketCourt
@@ -77,6 +78,7 @@ ALL: list[type[Game]] = [
     FiveLamps,
     LoopLine,
     MarketDay,
+    OrderUp,
 ]
 
 GAMES: dict[str, type[Game]] = {g.id: g for g in ALL}

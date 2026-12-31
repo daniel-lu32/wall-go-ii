@@ -1094,5 +1094,30 @@
         ]
       }
     }
+  },
+  {
+    "id": "kings-ledger",
+    "minPlayers": 6,
+    "maxPlayers": 12,
+    "options": {
+      "turn": {
+        "default": 15,
+        "choices": [
+          10,
+          15,
+          20,
+          30
+        ]
+      },
+      "talk": {
+        "default": 45,
+        "choices": [
+          30,
+          45,
+          60,
+          90
+        ]
+      }
+    }
   }
 ]

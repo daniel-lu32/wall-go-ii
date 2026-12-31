@@ -23,6 +23,7 @@ from .graveyard_dash import GraveyardDash
 from .hot_hand import HotHand
 from .in_the_red import InTheRed
 from .loop_line import LoopLine
+from .kings_ledger import KingsLedger
 from .lucky_dice import LuckyDice
 from .market_day import MarketDay
 from .memory_belt import MemoryBelt
@@ -93,6 +94,7 @@ ALL: list[type[Game]] = [
     SnapSums,
     ChangingHands,
     TwoFaces,
+    KingsLedger,
 ]
 
 GAMES: dict[str, type[Game]] = {g.id: g for g in ALL}

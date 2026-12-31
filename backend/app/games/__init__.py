@@ -18,6 +18,7 @@ from .formula_draw import FormulaDraw
 from .four_sticks import FourSticks
 from .ghost_walls import GhostWalls
 from .granary_run import GranaryRun
+from .graveyard_dash import GraveyardDash
 from .hot_hand import HotHand
 from .in_the_red import InTheRed
 from .loop_line import LoopLine
@@ -83,6 +84,7 @@ ALL: list[type[Game]] = [
     OrderUp,
     Benefactors,
     Verdict,
+    GraveyardDash,
 ]
 
 GAMES: dict[str, type[Game]] = {g.id: g for g in ALL}

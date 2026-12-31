@@ -1242,5 +1242,37 @@
         ]
       }
     }
+  },
+  {
+    "id": "hand-picked",
+    "minPlayers": 2,
+    "maxPlayers": 2,
+    "options": {
+      "tips": {
+        "default": 3,
+        "choices": [
+          2,
+          3,
+          4
+        ]
+      },
+      "chips": {
+        "default": 15,
+        "choices": [
+          10,
+          15,
+          20
+        ]
+      },
+      "turn": {
+        "default": 20,
+        "choices": [
+          15,
+          20,
+          30,
+          45
+        ]
+      }
+    }
   }
 ]

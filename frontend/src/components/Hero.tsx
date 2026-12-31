@@ -26,7 +26,7 @@ export function Hero({ count }: { count: number }) {
           <span className="text-[0.62em] tracking-[0.32em]">GAMES</span>
         </h1>
         <p className="mt-5 max-w-2xl font-serif text-xl italic leading-relaxed text-paper-200/90 sm:text-2xl">
-          Bluff, bargain, deduce and betray. {count === 1 ? "A game" : `${count} games`} of wits for two to twelve players, free in your browser.
+          Bluff, bargain, deduce and betray. {count === 1 ? "A game" : `${count} games`} of wits for two to thirteen players, free in your browser.
         </p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           <Button variant="gold" size="lg" onClick={() => document.getElementById("games")?.scrollIntoView({ behavior: "smooth" })}>

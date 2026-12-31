@@ -1040,5 +1040,21 @@
         ]
       }
     }
+  },
+  {
+    "id": "changing-hands",
+    "minPlayers": 5,
+    "maxPlayers": 13,
+    "options": {
+      "minutes": {
+        "default": 6,
+        "choices": [
+          4,
+          6,
+          8,
+          10
+        ]
+      }
+    }
   }
 ]

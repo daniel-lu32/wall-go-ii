@@ -1274,5 +1274,22 @@
         ]
       }
     }
+  },
+  {
+    "id": "seed-money",
+    "minPlayers": 3,
+    "maxPlayers": 7,
+    "options": {
+      "turn": {
+        "default": 20,
+        "choices": [
+          10,
+          15,
+          20,
+          30,
+          45
+        ]
+      }
+    }
   }
 ]

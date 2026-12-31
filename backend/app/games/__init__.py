@@ -46,6 +46,8 @@ from .perfect_ten import PerfectTen
 from .sealed_stakes import SealedStakes
 from .seat_shuffle import SeatShuffle
 from .seed_money import SeedMoney
+from .turf_war import TurfWar
+from .strange_sums import StrangeSums
 from .snap_sums import SnapSums
 from .star_chart import StarChart
 from .steel_bluff import SteelBluff
@@ -109,6 +111,8 @@ ALL: list[type[Game]] = [
     DeepSeam,
     HandPicked,
     SeedMoney,
+    TurfWar,
+    StrangeSums,
 ]
 
 GAMES: dict[str, type[Game]] = {g.id: g for g in ALL}

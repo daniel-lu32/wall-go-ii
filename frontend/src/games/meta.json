@@ -1291,5 +1291,71 @@
         ]
       }
     }
+  },
+  {
+    "id": "turf-war",
+    "minPlayers": 4,
+    "maxPlayers": 12,
+    "options": {
+      "rounds": {
+        "default": 8,
+        "choices": [
+          6,
+          8,
+          10
+        ]
+      },
+      "pot": {
+        "default": 4,
+        "choices": [
+          3,
+          4,
+          6,
+          8
+        ]
+      },
+      "talk": {
+        "default": 45,
+        "choices": [
+          20,
+          30,
+          45,
+          60,
+          90
+        ]
+      }
+    }
+  },
+  {
+    "id": "strange-sums",
+    "minPlayers": 2,
+    "maxPlayers": 8,
+    "options": {
+      "rounds": {
+        "default": 6,
+        "choices": [
+          4,
+          6,
+          8
+        ]
+      },
+      "tests": {
+        "default": 10,
+        "choices": [
+          8,
+          10,
+          12
+        ]
+      },
+      "turn": {
+        "default": 30,
+        "choices": [
+          20,
+          30,
+          45,
+          60
+        ]
+      }
+    }
   }
 ]

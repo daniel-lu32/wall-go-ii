@@ -6,6 +6,8 @@ import { Spinner } from "@/components/ui";
 import type { ViewProps } from "./types";
 import BlindBluffArt from "./blind-bluff/Art";
 import MonochromeArt from "./monochrome/Art";
+import StrangeSumsArt from "./strange-sums/Art";
+import TurfWarArt from "./turf-war/Art";
 import SeedMoneyArt from "./seed-money/Art";
 import HandPickedArt from "./hand-picked/Art";
 import DeepSeamArt from "./deep-seam/Art";
@@ -69,6 +71,8 @@ function Loading() {
 type AnyView = ComponentType<ViewProps<any>>;
 
 export const ARTS: Record<string, ComponentType> = {
+  "strange-sums": StrangeSumsArt,
+  "turf-war": TurfWarArt,
   "seed-money": SeedMoneyArt,
   "hand-picked": HandPickedArt,
   "deep-seam": DeepSeamArt,
@@ -124,6 +128,8 @@ export const ARTS: Record<string, ComponentType> = {
 };
 
 export const VIEWS: Record<string, AnyView> = {
+  "strange-sums": dynamic(() => import("./strange-sums/View"), { ssr: false, loading: Loading }),
+  "turf-war": dynamic(() => import("./turf-war/View"), { ssr: false, loading: Loading }),
   "seed-money": dynamic(() => import("./seed-money/View"), { ssr: false, loading: Loading }),
   "hand-picked": dynamic(() => import("./hand-picked/View"), { ssr: false, loading: Loading }),
   "deep-seam": dynamic(() => import("./deep-seam/View"), { ssr: false, loading: Loading }),

@@ -1015,5 +1015,30 @@
         ]
       }
     }
+  },
+  {
+    "id": "snap-sums",
+    "minPlayers": 2,
+    "maxPlayers": 6,
+    "options": {
+      "memorize": {
+        "default": 10,
+        "choices": [
+          5,
+          10,
+          15,
+          20,
+          30
+        ]
+      },
+      "goal": {
+        "default": 7,
+        "choices": [
+          5,
+          7,
+          10
+        ]
+      }
+    }
   }
 ]

@@ -40,6 +40,7 @@ from .parliament import Parliament
 from .perfect_ten import PerfectTen
 from .sealed_stakes import SealedStakes
 from .seat_shuffle import SeatShuffle
+from .snap_sums import SnapSums
 from .star_chart import StarChart
 from .triad import Triad
 from .under_the_cup import UnderTheCup
@@ -87,6 +88,7 @@ ALL: list[type[Game]] = [
     Verdict,
     GraveyardDash,
     SealedStakes,
+    SnapSums,
 ]
 
 GAMES: dict[str, type[Game]] = {g.id: g for g in ALL}

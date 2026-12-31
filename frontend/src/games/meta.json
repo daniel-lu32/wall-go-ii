@@ -1119,5 +1119,22 @@
         ]
       }
     }
+  },
+  {
+    "id": "middle-pack",
+    "minPlayers": 5,
+    "maxPlayers": 10,
+    "options": {
+      "turn": {
+        "default": 20,
+        "choices": [
+          10,
+          15,
+          20,
+          30,
+          45
+        ]
+      }
+    }
   }
 ]

@@ -27,6 +27,7 @@ from .kings_ledger import KingsLedger
 from .lucky_dice import LuckyDice
 from .market_day import MarketDay
 from .memory_belt import MemoryBelt
+from .middle_pack import MiddlePack
 from .mirror_siege import MirrorSiege
 from .monochrome import Monochrome
 from .night_crossing import NightCrossing
@@ -95,6 +96,7 @@ ALL: list[type[Game]] = [
     ChangingHands,
     TwoFaces,
     KingsLedger,
+    MiddlePack,
 ]
 
 GAMES: dict[str, type[Game]] = {g.id: g for g in ALL}

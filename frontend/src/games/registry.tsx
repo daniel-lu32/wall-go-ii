@@ -6,6 +6,7 @@ import { Spinner } from "@/components/ui";
 import type { ViewProps } from "./types";
 import BlindBluffArt from "./blind-bluff/Art";
 import MonochromeArt from "./monochrome/Art";
+import MiddlePackArt from "./middle-pack/Art";
 import KingsLedgerArt from "./kings-ledger/Art";
 import TwoFacesArt from "./two-faces/Art";
 import ChangingHandsArt from "./changing-hands/Art";
@@ -62,6 +63,7 @@ function Loading() {
 type AnyView = ComponentType<ViewProps<any>>;
 
 export const ARTS: Record<string, ComponentType> = {
+  "middle-pack": MiddlePackArt,
   "kings-ledger": KingsLedgerArt,
   "two-faces": TwoFacesArt,
   "changing-hands": ChangingHandsArt,
@@ -110,6 +112,7 @@ export const ARTS: Record<string, ComponentType> = {
 };
 
 export const VIEWS: Record<string, AnyView> = {
+  "middle-pack": dynamic(() => import("./middle-pack/View"), { ssr: false, loading: Loading }),
   "kings-ledger": dynamic(() => import("./kings-ledger/View"), { ssr: false, loading: Loading }),
   "two-faces": dynamic(() => import("./two-faces/View"), { ssr: false, loading: Loading }),
   "changing-hands": dynamic(() => import("./changing-hands/View"), { ssr: false, loading: Loading }),

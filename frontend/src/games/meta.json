@@ -989,5 +989,31 @@
         ]
       }
     }
+  },
+  {
+    "id": "sealed-stakes",
+    "minPlayers": 2,
+    "maxPlayers": 2,
+    "options": {
+      "plan": {
+        "default": 180,
+        "choices": [
+          90,
+          120,
+          180,
+          300
+        ]
+      },
+      "turn": {
+        "default": 30,
+        "choices": [
+          15,
+          20,
+          30,
+          45,
+          60
+        ]
+      }
+    }
   }
 ]

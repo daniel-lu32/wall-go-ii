@@ -38,6 +38,7 @@ from .rigged_derby import RiggedDerby
 from .odd_one_out import OddOneOut
 from .parliament import Parliament
 from .perfect_ten import PerfectTen
+from .sealed_stakes import SealedStakes
 from .seat_shuffle import SeatShuffle
 from .star_chart import StarChart
 from .triad import Triad
@@ -85,6 +86,7 @@ ALL: list[type[Game]] = [
     Benefactors,
     Verdict,
     GraveyardDash,
+    SealedStakes,
 ]
 
 GAMES: dict[str, type[Game]] = {g.id: g for g in ALL}

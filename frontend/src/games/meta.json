@@ -892,5 +892,21 @@
         ]
       }
     }
+  },
+  {
+    "id": "market-day",
+    "minPlayers": 5,
+    "maxPlayers": 13,
+    "options": {
+      "round": {
+        "default": 60,
+        "choices": [
+          45,
+          60,
+          90,
+          120
+        ]
+      }
+    }
   }
 ]

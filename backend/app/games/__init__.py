@@ -21,6 +21,7 @@ from .hot_hand import HotHand
 from .in_the_red import InTheRed
 from .loop_line import LoopLine
 from .lucky_dice import LuckyDice
+from .market_day import MarketDay
 from .memory_belt import MemoryBelt
 from .mirror_siege import MirrorSiege
 from .monochrome import Monochrome
@@ -75,6 +76,7 @@ ALL: list[type[Game]] = [
     StarChart,
     FiveLamps,
     LoopLine,
+    MarketDay,
 ]
 
 GAMES: dict[str, type[Game]] = {g.id: g for g in ALL}

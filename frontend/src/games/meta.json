@@ -1136,5 +1136,31 @@
         ]
       }
     }
+  },
+  {
+    "id": "steel-bluff",
+    "minPlayers": 4,
+    "maxPlayers": 12,
+    "options": {
+      "turn": {
+        "default": 30,
+        "choices": [
+          15,
+          20,
+          30,
+          45,
+          60
+        ]
+      },
+      "arm": {
+        "default": 60,
+        "choices": [
+          30,
+          45,
+          60,
+          90
+        ]
+      }
+    }
   }
 ]

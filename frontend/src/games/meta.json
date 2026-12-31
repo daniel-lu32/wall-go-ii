@@ -876,5 +876,21 @@
         ]
       }
     }
+  },
+  {
+    "id": "loop-line",
+    "minPlayers": 2,
+    "maxPlayers": 2,
+    "options": {
+      "turn": {
+        "default": 45,
+        "choices": [
+          30,
+          45,
+          60,
+          90
+        ]
+      }
+    }
   }
 ]

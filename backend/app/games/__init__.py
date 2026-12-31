@@ -19,6 +19,7 @@ from .ghost_walls import GhostWalls
 from .granary_run import GranaryRun
 from .hot_hand import HotHand
 from .in_the_red import InTheRed
+from .loop_line import LoopLine
 from .lucky_dice import LuckyDice
 from .memory_belt import MemoryBelt
 from .mirror_siege import MirrorSiege
@@ -73,6 +74,7 @@ ALL: list[type[Game]] = [
     GhostWalls,
     StarChart,
     FiveLamps,
+    LoopLine,
 ]
 
 GAMES: dict[str, type[Game]] = {g.id: g for g in ALL}

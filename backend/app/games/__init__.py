@@ -41,6 +41,7 @@ from .seat_shuffle import SeatShuffle
 from .star_chart import StarChart
 from .triad import Triad
 from .under_the_cup import UnderTheCup
+from .verdict import Verdict
 
 ALL: list[type[Game]] = [
     Monochrome,
@@ -81,6 +82,7 @@ ALL: list[type[Game]] = [
     MarketDay,
     OrderUp,
     Benefactors,
+    Verdict,
 ]
 
 GAMES: dict[str, type[Game]] = {g.id: g for g in ALL}

@@ -13,6 +13,7 @@ from .changing_hands import ChangingHands
 from .clean_hands import CleanHands
 from .color_brokers import ColorBrokers
 from .corner_the_market import CornerTheMarket
+from .deep_seam import DeepSeam
 from .express_lift import ExpressLift
 from .five_lamps import FiveLamps
 from .formula_draw import FormulaDraw
@@ -103,6 +104,7 @@ ALL: list[type[Game]] = [
     SteelBluff,
     StormTicker,
     TallTales,
+    DeepSeam,
 ]
 
 GAMES: dict[str, type[Game]] = {g.id: g for g in ALL}

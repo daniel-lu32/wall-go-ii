@@ -1218,5 +1218,29 @@
         ]
       }
     }
+  },
+  {
+    "id": "deep-seam",
+    "minPlayers": 4,
+    "maxPlayers": 12,
+    "options": {
+      "rounds": {
+        "default": 2,
+        "choices": [
+          1,
+          2,
+          3
+        ]
+      },
+      "turn": {
+        "default": 30,
+        "choices": [
+          15,
+          20,
+          30,
+          45
+        ]
+      }
+    }
   }
 ]

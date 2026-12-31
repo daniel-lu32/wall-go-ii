@@ -1186,5 +1186,37 @@
         ]
       }
     }
+  },
+  {
+    "id": "tall-tales",
+    "minPlayers": 3,
+    "maxPlayers": 8,
+    "options": {
+      "track": {
+        "default": 15,
+        "choices": [
+          12,
+          15,
+          20
+        ]
+      },
+      "turn": {
+        "default": 20,
+        "choices": [
+          10,
+          15,
+          20,
+          30
+        ]
+      },
+      "window": {
+        "default": 8,
+        "choices": [
+          5,
+          8,
+          12
+        ]
+      }
+    }
   }
 ]

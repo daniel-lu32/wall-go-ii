@@ -6,6 +6,7 @@ from .base import Game
 from .apex import Apex
 from .ballot_box import BallotBox
 from .bean_jar import BeanJar
+from .benefactors import Benefactors
 from .blind_bluff import BlindBluff
 from .blind_holdem import BlindHoldem
 from .clean_hands import CleanHands
@@ -79,6 +80,7 @@ ALL: list[type[Game]] = [
     LoopLine,
     MarketDay,
     OrderUp,
+    Benefactors,
 ]
 
 GAMES: dict[str, type[Game]] = {g.id: g for g in ALL}

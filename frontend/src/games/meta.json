@@ -933,5 +933,29 @@
         ]
       }
     }
+  },
+  {
+    "id": "benefactors",
+    "minPlayers": 3,
+    "maxPlayers": 12,
+    "options": {
+      "rounds": {
+        "default": 9,
+        "choices": [
+          5,
+          7,
+          9
+        ]
+      },
+      "turn": {
+        "default": 30,
+        "choices": [
+          20,
+          30,
+          45,
+          60
+        ]
+      }
+    }
   }
 ]
